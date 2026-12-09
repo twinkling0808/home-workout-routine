@@ -1,4 +1,4 @@
-name = "home-workout-routine"
+name = "home-workout-app"
 main = "worker/index.ts"
 compatibility_date = "2025-09-01"
 
