@@ -1,0 +1,29 @@
+.edit-tempo { border-top: 1px solid var(--color-border); padding: 14px 0; margin: 3px 0 4px; }
+.edit-tempo-title, .edit-tempo-title h4, .edit-tempo-foot, .edit-tempo-foot button { display: flex; align-items: center; }
+.edit-tempo-title, .edit-tempo-foot { justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.edit-tempo-title h4 { margin: 0; gap: 6px; font-size: 13px; font-weight: 750; color: var(--color-text-2); }
+.edit-tempo-title svg, .edit-tempo-title b { color: var(--color-accent); }
+.edit-tempo-title > span { font-size: 11px; color: var(--color-muted); }
+.edit-tempo-title b { margin-left: 3px; font-variant-numeric: tabular-nums; }
+.edit-tempo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 13px 0 10px; }
+.edit-speed-choice { min-width: 0; border: 0; padding: 0; margin: 0; }
+.edit-speed-choice legend, .edit-hold-time strong { padding: 0 0 5px; font-size: 12px; font-weight: 650; }
+.edit-speed-choice > div { display: flex; gap: 2px; padding: 3px; border-radius: 9px;
+  background: var(--color-surface-2); border: 1px solid var(--color-border); }
+.edit-speed-option { flex: 1; min-width: 0; position: relative; cursor: pointer; }
+.editor-panel .edit-speed-option input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.edit-speed-option span { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap;
+  padding: 6px 2px; border-radius: 6px; font-size: 11px; font-weight: 550; color: var(--color-muted); border: 1px solid transparent; }
+.edit-speed-option b { font-size: 11px; font-variant-numeric: tabular-nums; }
+.edit-speed-option input:checked + span { background: var(--color-surface); color: var(--color-accent);
+  border-color: var(--color-border-strong); font-weight: 750; box-shadow: var(--shadow-sm); }
+.edit-speed-option input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.edit-hold-time { display: grid; align-content: start; gap: 5px; }
+.edit-hold-time span, .edit-tempo-foot p { font-size: 11px; margin: 0; color: var(--color-muted); }
+.edit-tempo-foot button { gap: 4px; padding: 4px 0; font-size: 11px; font-weight: 650; color: var(--color-accent); }
+@media (max-width: 1024px) { .edit-speed-option span { flex-direction: column; gap: 0; padding: 4px 1px; } }
+@media (max-width: 640px) {
+  .edit-tempo-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .edit-speed-option span { flex-direction: row; gap: 5px; padding: 6px 2px; }
+  .edit-tempo-foot { gap: 4px 8px; }
+}

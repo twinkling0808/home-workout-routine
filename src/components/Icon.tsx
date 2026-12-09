@@ -1,0 +1,45 @@
+import type { ReactNode } from 'react'
+const paths: Record<string, ReactNode> = {
+  metronome: <><path d="m5 20 4-16h4l4 16Zm5-5 9-11"/><path d="M8 17h6"/><circle cx="17" cy="7" r="1.5" fill="currentColor"/></>,
+  activity: <path d="M2 13h5l3-8 4 15 3-9 2 2h3"/>,
+  studio: <><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3Z"/></>,
+  history: <><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/><path d="M12 7v5l3 2"/></>,
+  settings: <><path d="M4 7h5m5 0h6M4 17h10m5 0h1"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></>,
+  book: <><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></>,
+  help: <><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4m0 3h.01"/></>,
+  layers: <><path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4m-18 5 9 4 9-4"/></>,
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
+  plus: <path d="M12 5v14m-7-7h14"/>,
+  clock: <><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></>,
+  timer: <><circle cx="12" cy="14" r="7.5"/><path d="M9 2h6m-3 0v4m6 1 2-2m-8 5v5"/></>,
+  play: <path d="m7 4 12 8-12 8Z" fill="currentColor" strokeLinejoin="round"/>,
+  pause: <><path d="M8 5v14m8-14v14" strokeWidth="4"/></>,
+  next: <><path d="m5 5 10 7-10 7Z"/><path d="M19 5v14"/></>,
+  reset: <><path d="M4 10a8 8 0 1 1 .5 6M4 4v6h6"/></>,
+  repeat: <><path d="M3 11V8a2 2 0 0 1 2-2h13l-3-3m6 10v3a2 2 0 0 1-2 2H6l3 3"/></>,
+  volume: <><path d="m3 9 4 0 5-5v16l-5-5H3Zm13-2a7 7 0 0 1 0 10m3-13a11 11 0 0 1 0 16"/></>,
+  mute: <><path d="M3 9h4l5-5v16l-5-5H3Zm13 0 5 6m0-6-5 6"/></>,
+  music: <><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></>,
+  expand: <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>,
+  video: <><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></>,
+  arrow: <path d="m9 5 7 7-7 7"/>,
+  chevron: <path d="m6 9 6 6 6-6"/>,
+  list: <><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></>,
+  check: <path d="m5 12 4 4L19 6"/>,
+  close: <path d="m6 6 12 12M18 6 6 18"/>,
+  bulb: <><path d="M8 16c0-3-3-4-3-8a7 7 0 0 1 14 0c0 4-3 5-3 8ZM9 19h6m-5 3h4M9 8l3 3 3-3m-3 3v5"/></>,
+  headphones: <><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></>,
+  flag: <><path d="M5 21V4c5-3 9 3 15 0v10c-6 3-10-3-15 0"/></>,
+  pen: <><path d="m4 16 12-12 4 4L8 20l-5 1Zm9-9 4 4"/></>,
+  trash: <><path d="M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7m4-7v7"/></>,
+  back: <path d="m10 5-7 7 7 7M3 12h18"/>,
+  up: <path d="m6 15 6-6 6 6"/>,
+  down: <path d="m6 9 6 6 6-6"/>,
+  save: <><path d="M4 3h13l3 3v15H4Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></>,
+}
+export function Icon({name, size = 20, className = ''}: {name:string;size?:number;className?:string}) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    {paths[name] ?? paths.activity}</svg>
+}

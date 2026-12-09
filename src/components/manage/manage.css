@@ -1,0 +1,66 @@
+.editor-panel,.history-panel{padding:25px;min-width:0}
+.editor-heading,.history-filter,.edit-section-title,.editor-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.editor-heading h2,.history-filter h2{margin:3px 0 0;font-size:24px;font-weight:780;letter-spacing:-1px}
+.editor-heading{margin-bottom:23px}
+.editor-content{border:0;margin:0;padding:0;min-width:0}
+.delete-button{display:inline-flex;align-items:center;gap:5px;color:var(--color-muted);font-size:12px;padding:8px}
+.delete-button:hover{color:var(--color-danger);background:color-mix(in srgb,var(--color-danger) 5%,transparent);border-radius:7px}
+.form-row{display:grid;gap:14px;margin-bottom:14px}
+.form-row.two{grid-template-columns:1fr 1fr}
+.form-row.three{grid-template-columns:repeat(3, minmax(0,1fr))}
+.form-row.name-row{grid-template-columns:2fr 1fr}
+.editor-panel label,.cue-field{display:block;font-size:12px;font-weight:650;color:var(--color-text-2)}
+.editor-panel input,.editor-panel select,.date-controls input{display:block;width:100%;border:1px solid var(--color-border-strong);background:var(--color-surface);border-radius:8px;height:39px;padding:8px 10px;font-size:13px;font-weight:450;margin-top:5px;min-width:0}
+.editor-panel input::placeholder{color:var(--color-muted);opacity:.7}
+.edit-section-title{border-top:1px solid var(--color-border);padding-top:20px;margin:20px 0 14px}
+.edit-section-title h3,.history-list-title h3{margin:0;font-size:16px}
+.edit-section-title h3 span{color:var(--color-accent);font-size:13px;margin-left:4px}
+.edit-section-title small{color:var(--color-muted);font-size:11px}
+.exercise-editor{border:1px solid var(--color-border);border-radius:12px;padding:15px;background:color-mix(in srgb,var(--color-bg) 62%,var(--color-surface));margin:0 0 12px;min-width:0}
+.edit-row-title{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.edit-row-title h3{font-size:15px;margin:0}
+.number-tag{background:var(--tint-2);color:var(--color-accent);border-radius:6px;font-size:11px;font-weight:800;padding:2px 7px}
+.row-tools{display:flex;gap:2px;margin-left:auto}
+.row-tools .icon-button{border:1px solid var(--color-border);border-radius:6px;width:27px;height:26px;background:var(--color-surface)}
+.row-tools .icon-button:disabled{opacity:.3}
+.unit-input{position:relative;display:block}
+.unit-input input{padding-right:30px}
+.unit-input>span{position:absolute;right:12px;top:9px;font-size:12px;color:var(--color-muted);pointer-events:none}
+.cue-input-group{display:flex;gap:7px;align-items:center}
+.listen-button{height:38px;width:41px;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--color-border-strong);border-radius:8px;background:var(--color-surface);color:var(--color-accent);margin-top:5px}
+.add-exercise{display:flex;align-items:center;justify-content:center;gap:7px;border:1px dashed var(--color-border-strong);width:100%;padding:10px;color:var(--color-accent);font-size:13px;font-weight:650;border-radius:8px}
+.add-exercise:hover{background:var(--tint-2)}
+.editor-note{display:flex;align-items:center;gap:6px;color:var(--color-muted);font-size:11px;margin:10px 0 18px}
+.editor-bottom{border-top:1px solid var(--color-border);padding-top:17px}
+.editor-bottom>span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-muted)}
+.form-feedback{padding:11px 13px;border-radius:8px;font-size:13px;color:var(--color-success);background:var(--tint-2)}
+.form-feedback.error{color:var(--color-danger);background:color-mix(in srgb,var(--color-danger) 5%,var(--color-surface))}
+.history-filter{margin-bottom:22px;flex-wrap:wrap}
+.date-controls{display:flex;align-items:center;gap:7px}
+.date-controls input{margin:0;height:34px;font-size:12px}
+.date-controls button{border:1px solid var(--color-border);height:34px;border-radius:7px;font-size:12px;padding:4px 12px;font-weight:600}
+.date-controls button.chosen{color:var(--color-accent);border-color:var(--color-accent);background:var(--tint-2)}
+.journal-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--tint-2) 32%,var(--color-surface));padding:21px 0}
+.journal-stats>div{padding:0 24px}
+.journal-stats>div+div{border-left:1px solid var(--color-border)}
+.journal-stats span{display:flex;align-items:center;gap:6px;color:var(--color-muted);font-size:13px}
+.journal-stats svg{color:var(--color-accent)}
+.journal-stats strong{font-size:30px;display:block;letter-spacing:-1.4px}
+.journal-stats small{margin-left:4px;font-size:15px;color:var(--color-muted)}
+.history-list-title{display:flex;gap:8px;align-items:center;margin:26px 0 14px}
+.journal-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;border-top:1px solid var(--color-border);min-height:268px;text-align:center}
+.empty-symbol{display:grid;place-items:center;width:53px;height:53px;color:var(--color-accent);background:var(--tint-2);border-radius:17px}
+.journal-empty h3{margin:15px 0 4px;font-size:18px}
+.journal-empty p{margin:0 0 15px;font-size:13px;color:var(--color-muted)}
+.record-card{border:1px solid var(--color-border);border-radius:11px;margin-bottom:10px;overflow:hidden}
+.record-toggle{width:100%;display:flex;gap:14px;align-items:center;padding:14px;text-align:left}
+.record-toggle>span{display:flex;flex-direction:column;gap:2px}
+.record-toggle strong{font-size:17px}
+.record-toggle small{font-size:12px;color:var(--color-muted)}
+.record-toggle>i{margin-left:auto;color:var(--color-muted)}
+.record-toggle .routine-thumb{height:55px;width:46px}
+.record-details{padding:0 18px 6px}
+.record-details>p{font-size:12px;color:var(--color-muted);background:var(--tint-2);border-radius:6px;padding:8px 12px}
+.record-details .detail-list{margin-bottom:8px}
+.record-details .detail-list small{margin-left:auto}
+@media(max-width:640px){.editor-panel,.history-panel{padding:16px}.editor-heading h2,.history-filter h2{font-size:20px}.editor-heading{margin-bottom:16px}.editor-panel input,.editor-panel select{font-size:12px;padding-left:8px}.form-row{gap:8px}.form-row.three{gap:6px}.exercise-editor{padding:11px}.edit-section-title small{font-size:10px}.date-controls{width:100%}.date-controls label{flex:1}.journal-stats>div{padding:0 9px}.journal-stats span{font-size:10px;gap:4px}.journal-stats svg{width:12px}.journal-stats strong{font-size:23px}.journal-stats small{font-size:11px}.journal-empty p{font-size:11px}.record-details .detail-list{font-size:12px}.record-details .detail-list small{font-size:10px}.unit-input>span{right:8px}.form-row label,.cue-field{font-size:11px}}

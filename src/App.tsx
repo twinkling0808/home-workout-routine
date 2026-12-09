@@ -1,0 +1,116 @@
+import { useCallback, useState, useEffect } from 'react'
+import { api } from './lib/api'
+import type { Page, Routine } from './lib/types'
+import { useWorkout, currentStep } from './lib/useWorkout'
+import { unlockAudio } from './lib/sound'
+import { useTrackSelection } from './lib/useTrackSelection'
+import { Header } from './components/Header'
+import { AudioNotice } from './components/AudioNotice'
+import { Icon } from './components/Icon'
+import { RoutineLibrary } from './components/RoutineLibrary'
+import { WorkoutPanel } from './components/WorkoutPanel'
+import { Sequence } from './components/Sequence'
+import { Completion } from './components/Completion'
+import { Dialog } from './components/Dialog'
+import { Guide, RoutineDetails } from './components/StudioDialogs'
+import { Settings } from './components/manage/Settings'
+import { History } from './components/manage/History'
+import './styles/base.css'
+import './styles/studio.css'
+import './styles/details.css'
+import './styles/responsive.css'
+import './styles/motion.css'
+import './styles/sound.css'
+import './styles/mobile-studio.css'
+export default function App() {
+  const [page,setPage]=useState<Page>('studio')
+  const [routines,setRoutines]=useState<Routine[]>([])
+  const [loading,setLoading]=useState(true)
+  const [error,setError]=useState(false)
+  const [selectedId,setSelectedId]=useState<number|null>(null)
+  const [editId,setEditId]=useState<number|undefined>()
+  const [dialog,setDialog]=useState<'guide'|'details'|null>(null)
+  const [soundOpen,setSoundOpen]=useState(false)
+  const trackSelection=useTrackSelection()
+  const [confirm,setConfirm]=useState<{message:string;action:()=>void}|null>(null)
+  const workout=useWorkout()
+  const selected=workout.routine??routines.find(r=>r.id===selectedId)??routines[0]
+  const load=useCallback(async()=>{
+    setError(false)
+    try {
+      const response=await api('routines')
+      if(!response.ok)throw new Error()
+      const result=await response.json()
+      if(!Array.isArray(result))throw new Error()
+      setRoutines(result)
+    } catch {setError(true)} finally {setLoading(false)}
+  },[])
+  useEffect(()=>{void load()},[load])
+  useEffect(()=>{
+    document.title=`${page==='studio'?'운동 스튜디오':page==='history'?'운동 기록':'루틴 설정'} · 루틴온`
+  },[page])
+  const navigate=(p:Page)=>{
+    if(page===p)return
+    if(workout.mode==='running')workout.pause()
+    if(workout.mode==='completed'&&workout.saveState==='saved')workout.reset()
+    setDialog(null)
+    setSoundOpen(false)
+    setPage(p)
+    window.scrollTo({top:0})
+  }
+  const settings=(id?:number)=>{setEditId(id);navigate('settings')}
+  const guard=(action:()=>void)=>{
+    if(workout.mode==='running'||workout.mode==='paused'){
+      workout.pause()
+      setConfirm({message:'진행 중인 운동은 저장되지 않아요. 현재 운동을 종료할까요?',action})
+    }else if(workout.saveState==='error'){
+      setConfirm({message:'아직 저장되지 않은 운동 기록이 있어요. 저장하지 않고 이동할까요?',action})
+    }else action()
+  }
+  const start=(r:Routine)=>{unlockAudio();setSelectedId(r.id);workout.start(r)}
+  const showSession=()=>{
+    if(!window.matchMedia('(max-width: 800px)').matches)return
+    requestAnimationFrame(()=>{
+      const panel=document.getElementById('workout-session')
+      panel?.focus({preventScroll:true})
+      panel?.scrollIntoView({block:'start'})
+    })
+  }
+  const ready=()=>guard(()=>{workout.reset();setPage('studio')})
+  return <div className="app-shell"><Header page={page} navigate={p=>{if(p==='settings')setEditId(undefined);navigate(p)}}/>
+    <main className="page-container">
+      {page==='settings'?<Settings routines={routines} onChange={load} initialId={editId} onBack={()=>navigate('studio')}/>:
+      page==='history'?<History onBack={()=>navigate('studio')}/>:
+      workout.mode==='completed'&&workout.pending?<Completion record={workout.pending} status={workout.saveState}
+        onRetry={workout.retry} onHistory={()=>navigate('history')} onReturn={ready}/>:
+      <><div className="page-intro"><div><div className="studio-eyebrow"><i/>나의 트레이닝 공간</div>
+        <h1>운동 스튜디오</h1><p>나만의 루틴에 맞춰, 오늘의 움직임을 시작하세요.</p></div>
+        <button className="guide-button" onClick={()=>setDialog('guide')}><Icon name="book" size={16}/>이용 가이드</button></div>
+        {error?<div className="load-state glass" role="alert"><Icon name="history"/><h2>루틴을 불러오지 못했어요</h2>
+          <p>연결 상태를 확인한 뒤 다시 시도해 주세요.</p><button className="primary-button" onClick={load}>다시 불러오기</button></div>:
+        loading?<div className="load-state glass" role="status"><span className="loading-ring"/>루틴을 준비하고 있어요.</div>:
+        !selected?<div className="load-state glass"><Icon name="layers"/><h2>첫 루틴을 만들어 보세요</h2>
+          <p>원하는 동작과 시간을 설정해 나만의 운동을 시작하세요.</p>
+          <button className="primary-button" onClick={()=>settings(-1)}>새 루틴 만들기</button></div>:
+        <div className="studio-layout"><div className="session-column">
+          <WorkoutPanel routine={selected} mode={workout.mode} elapsed={workout.elapsed}
+            trackSelection={trackSelection}
+            runId={workout.runId} readElapsed={workout.readElapsed} volumeOpen={soundOpen} setVolumeOpen={setSoundOpen}
+            onPlay={()=>{unlockAudio();if(workout.mode==='running')workout.pause();
+              else {if(workout.mode==='paused')workout.resume();else start(selected);showSession()}}}
+            onReset={ready} onSettings={()=>settings(selected.id)}/>
+          <Sequence routine={selected} index={currentStep(selected,workout.elapsed).index} onDetails={()=>setDialog('details')}/>
+        </div><RoutineLibrary routines={routines} selected={selected.id} trackId={trackSelection.trackId}
+          onSelect={r=>guard(()=>{start(r);showSession()})} onAdd={()=>settings(-1)} onSound={()=>setSoundOpen(true)}/></div>}
+      </>}
+    </main>
+    <footer className="site-footer"><span><Icon name="activity" size={15}/>루틴온</span>
+      <i/>당신의 일상에, 건강한 리듬을.</footer>
+    <AudioNotice/>
+    {dialog==='guide'&&<Guide onClose={()=>setDialog(null)}/>}
+    {dialog==='details'&&selected&&<RoutineDetails routine={selected} onClose={()=>setDialog(null)} onEdit={()=>settings(selected.id)}/>}
+    {confirm&&<Dialog title="현재 운동 종료" onClose={()=>setConfirm(null)}><p className="confirm-text">{confirm.message}</p>
+      <div className="dialog-actions"><button className="secondary-button" onClick={()=>setConfirm(null)}>취소</button>
+        <button className="primary-button" onClick={()=>{confirm.action();setConfirm(null)}}>종료하기</button></div></Dialog>}
+  </div>
+}
