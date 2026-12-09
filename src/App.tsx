@@ -47,7 +47,7 @@ export default function App() {
   },[])
   useEffect(()=>{void load()},[load])
   useEffect(()=>{
-    document.title=`${page==='studio'?'운동 스튜디오':page==='history'?'운동 기록':'루틴 설정'} · 루틴온`
+    document.title=`${page==='studio'?'운동 스튜디오':page==='history'?'운동 기록':'루틴 설정'} · 데일리 무브셋`
   },[page])
   const navigate=(p:Page)=>{
     if(page===p)return
@@ -104,7 +104,7 @@ export default function App() {
           onSelect={r=>guard(()=>{start(r);showSession()})} onAdd={()=>settings(-1)} onSound={()=>setSoundOpen(true)}/></div>}
       </>}
     </main>
-    <footer className="site-footer"><span><Icon name="activity" size={15}/>루틴온</span>
+    <footer className="site-footer"><span><Icon name="activity" size={15}/>데일리 무브셋</span>
       <i/>당신의 일상에, 건강한 리듬을.</footer>
     <AudioNotice/>
     {dialog==='guide'&&<Guide onClose={()=>setDialog(null)}/>}

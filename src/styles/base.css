@@ -12,6 +12,8 @@ button svg,span svg{flex-shrink:0}
 .brand{color:var(--color-accent);display:inline-flex;align-items:center;gap:9px}
 .brand b{font-size:29px;color:var(--color-text);font-weight:900;letter-spacing:-2px;line-height:1}
 .brand-dot{color:var(--color-accent)}
+.brand-text{display:flex;flex-direction:column;gap:3px}
+.brand-text small{font-size:9px;font-weight:700;letter-spacing:3px;color:var(--color-accent);line-height:1}
 .header-wrap nav{height:100%;display:flex;align-items:stretch;gap:32px}
 .header-wrap nav button{padding:2px 3px 0;position:relative;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--color-muted)}
 .header-wrap nav button.selected{color:var(--color-accent);font-weight:800}
