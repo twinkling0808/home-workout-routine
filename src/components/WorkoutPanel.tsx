@@ -6,7 +6,7 @@ import { SessionTimer } from './SessionTimer'
 import { PlaybackTempo } from './PlaybackTempo'
 import { currentStep, type Mode } from '../lib/useWorkout'
 import { speak, previewCounts, setMusicVolume, startMusic, stopMusic, stopSpeech, unlockAudio } from '../lib/sound'
-import { koreanCount } from '../lib/counting'
+import { koreanCount, spokenNumber } from '../lib/counting'
 import { useWorkoutCoach } from '../lib/useWorkoutCoach'
 import { TrackPicker, type TrackSelection } from './TrackPicker'
 import { instructions, isHold, automaticCue } from '../lib/movements'
@@ -71,7 +71,7 @@ export function WorkoutPanel({routine, mode, elapsed, runId, readElapsed, volume
         playback={playback} rate={motionRate(exercise)} rest={step.rest}
         onExpand={() => setExpanded(true)} onTransport={onPlay}/>
       <div className="cue-line"><span className="cue-tag">{counting && count ? '횟수 구령' : '동작 안내'}</span>
-        {counting && count ? <span><b className="spoken-word">{koreanCount(count)}</b>
+        {counting && count ? <span><b className="spoken-word">{koreanCount(spokenNumber(count))}</b>
           <small className="cue-count">{exercise.name} · {count}회차</small></span> : <span>{cue}</span>}
         <button type="button" onClick={listen} title="현재 구령 듣기" aria-label="현재 구령 듣기">
           <Icon name="volume" size={16}/></button></div>

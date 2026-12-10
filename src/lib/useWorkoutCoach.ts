@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { isHold } from './movements'
 import type { Exercise } from './types'
 import type { Mode } from './useWorkout'
-import { makeCountPlan, scheduledCount } from './counting'
+import { makeCountPlan, scheduledCount, spokenNumber } from './counting'
 import { exerciseSeconds } from './tempo'
 import { speak, speakCount, stopSpeech, warmCounts } from './sound'
 type Options = {
@@ -50,7 +50,7 @@ export function useWorkoutCoach({ runId, stepIndex, rest, mode, voice, exercise,
       const showVisualFallback = () => setFrame(frame =>
         frame.key === key && frame.count === n && !frame.visualOnly ? { ...frame, visualOnly: true } : frame)
       if (t >= startBy) { showVisualFallback(); return } // Never read an outdated count.
-      speakCount(n, {
+      speakCount(spokenNumber(n), {
         rate: voiceRate,
         window: {
           startWithin: () => document.visibilityState === 'hidden' ? 0 : startBy - seconds(),

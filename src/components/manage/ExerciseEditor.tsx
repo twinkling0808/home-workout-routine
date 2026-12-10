@@ -6,15 +6,28 @@ import { Dialog } from '../Dialog'
 import { movements, instructions, mediaPath, isAutomaticCue, automaticCue, isHold } from '../../lib/movements'
 import type { Exercise } from '../../lib/types'
 import { motionRate, cueRate } from '../../lib/tempo'
+import { durationForPace, paceOf } from '../../lib/counting'
 import { ExerciseTempo } from './ExerciseTempo'
 export const newExercise=():Exercise=>({name:'',duration:30,reps:20,rest:10,animation:'stepjack',cue:'',
   motion_speed:1,cue_speed:1})
+function PaceField({exercise:e,onChange}:{exercise:Exercise;onChange:(e:Exercise)=>void}) {
+  const [draft,setDraft]=useState<string|null>(null)
+  const shown=draft??String(Math.round(paceOf(e.duration,e.reps)*10)/10)
+  return <label>한 회당 시간
+    <span className="unit-input"><input type="number" min=".5" max="60" step=".5" required value={shown}
+      onChange={v=>{setDraft(v.target.value);const pace=v.target.valueAsNumber
+        if(Number.isFinite(pace)&&pace>=.5)onChange({...e,duration:durationForPace(e.reps,pace)})}}
+      onBlur={()=>setDraft(null)}/><span>초</span></span></label>
+}
 export function ExerciseEditor({exercise:e,index,count,onChange,onMove,onRemove}: {
   exercise:Exercise;index:number;count:number;onChange:(e:Exercise)=>void;onMove:(direction:number)=>void;onRemove:()=>void
 }) {
   const [preview, setPreview] = useState(false)
   const field=(key:keyof Exercise,value:string|number)=>{
     const next={...e,[key]:value}
+    // Keep the pace per repetition when the target count changes; the total time follows.
+    if(key==='reps'&&!isHold(e)&&e.reps>1&&Number.isFinite(value as number)&&(value as number)>1)
+      next.duration=durationForPace(value as number,paceOf(e.duration,e.reps))
     if(key==='animation'){
       if(!e.name || e.name===movements[e.animation])next.name=movements[next.animation]
       if(isHold(next)){next.reps=1;next.motion_speed=1}
@@ -47,7 +60,9 @@ export function ExerciseEditor({exercise:e,index,count,onChange,onMove,onRemove}
       '권장 유지 시간은 20~30초예요. 운동 시간으로 조절하세요.':'권장 목표는 12~15회예요. 목표 반복에서 조절하세요.'}</p>}
     <div className={`form-row ${isHold(e)?'two':'three'}`}>{([
       ['reps','목표 반복','회',1,9999],['duration',isHold(e)?'유지 시간':'기본 운동 시간','초',1,3600],['rest','운동 후 휴식','초',0,3600],
-    ] as const).filter(([key])=>key!=='reps'||!isHold(e)).map(([key,title,unit,min,max])=><label key={key}>{title}
+    ] as const).filter(([key])=>key!=='reps'||!isHold(e))
+      .map(([key,title,unit,min,max])=>key==='duration'&&!isHold(e)&&e.reps>1?
+      <PaceField key={key} exercise={e} onChange={onChange}/>:<label key={key}>{title}
       <span className="unit-input"><input type="number" min={min} max={max} step="1" required
         value={Number.isNaN(e[key])?'':e[key]} onChange={v=>field(key,v.target.valueAsNumber)}/>
         <span>{unit}</span></span></label>)}</div>

@@ -11,6 +11,8 @@ export function koreanCount(n: number): string {
   }).reverse().join('')
 }
 export const COUNT_CLIPS = 99
+// Voice counts 1-10 and starts over, so every spoken word is short and fits its time slot.
+export const spokenNumber = (n: number) => ((n - 1) % 10) + 1
 export function makeCountPlan(duration: number, reps: number, baseDuration = duration) {
   // Reserve a fixed part of the motion timeline for the introduction and final count.
   // These positions scale only with the movement, never with the cue or its load time.
@@ -25,4 +27,19 @@ export function scheduledCount(t: number, plan: CountPlan, target: number) {
   if (t < plan.first) return 0
   if (target === 1) return 1
   return Math.min(target, 1 + Math.floor((t - plan.first) / plan.spacing))
+}
+
+// Seconds between two repetitions as the schedule actually spaces them.
+export function paceOf(duration: number, reps: number) {
+  return reps > 1 ? makeCountPlan(duration, reps).spacing : 0
+}
+// Base duration (at 1x) that makes repetitions come `pace` seconds apart. Inverse of makeCountPlan.
+export function durationForPace(reps: number, pace: number) {
+  const span = (reps - 1) * pace
+  let d = 5.5 + 1.35 + span
+  if (d < 21.15) {
+    d = (span + 1.35) / .74
+    if (d < 7.5 || d >= 21.15) d = span / .56
+  }
+  return Math.min(3600, Math.max(1, Math.round(d)))
 }

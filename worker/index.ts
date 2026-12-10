@@ -273,7 +273,7 @@ const EXAMPLES: RoutineInput[] = [
 
 const MOTION_ROUTINE: RoutineInput = { name: '데일리 전신 루틴', category: '전신', exercises: [
   example('스텝잭', 30, 45, 10, 'stepjack', '스텝잭, 좌우 삼십 회 시작합니다.'),
-  example('트라이셉스 킥백', 15, 30, 10, 'kickback', '트라이셉스 킥백, 열다섯 회 시작합니다.'),
+  example('트라이셉스 킥백', 15, 35, 10, 'kickback', '트라이셉스 킥백, 열다섯 회 시작합니다.'),
   example('W–Y 암 레이즈', 15, 30, 10, 'wyraise', '더블유 와이 암 레이즈, 열다섯 회 시작합니다.'),
   example('스탠딩 크로스 크런치', 20, 40, 10, 'crosscrunch', '스탠딩 크로스 크런치, 좌우 스무 회 시작합니다.'),
   example('맨몸 굿모닝', 12, 35, 10, 'goodmorning', '맨몸 굿모닝, 열두 회 시작합니다.'),
@@ -329,6 +329,29 @@ async function initDatabase(db: D1Database): Promise<void> {
     if (!row) throw new Error('Motion routine seed returned no row');
     await db.prepare('INSERT INTO routine_app_metadata (key) VALUES (?)')
       .bind(`motion_set:${row.id}`).run();
+  }
+
+  // Triceps kickback is slow: one repetition every 2 seconds (15 reps need 35 seconds).
+  const tuned = await db.prepare(`SELECT 1 AS done FROM routine_app_metadata WHERE key = 'kickback_pace_v1'`).first();
+  if (!tuned) {
+    const rows = await db.prepare(`SELECT id, exercises_json FROM routines WHERE EXISTS (
+        SELECT 1 FROM routine_app_metadata WHERE key = 'motion_set:' || routines.id)`)
+      .all<{ id: number; exercises_json: string }>();
+    for (const row of rows.results) {
+      const list = JSON.parse(row.exercises_json) as Exercise[];
+      let changed = false;
+      for (const item of list) {
+        if (item.animation === 'kickback' && item.reps === 15 && item.duration === 30) {
+          item.duration = 35;
+          changed = true;
+        }
+      }
+      if (changed) {
+        await db.prepare('UPDATE routines SET exercises_json = ? WHERE id = ?')
+          .bind(JSON.stringify(list), row.id).run();
+      }
+    }
+    await db.prepare(`INSERT OR IGNORE INTO routine_app_metadata (key) VALUES ('kickback_pace_v1')`).run();
   }
 }
 

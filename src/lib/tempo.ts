@@ -14,5 +14,5 @@ export const cueRate = (e: Exercise): Speed => validRate(e.cue_speed)
 
 // Timing uses real, unrounded seconds; only the text on screen is rounded.
 export const exerciseSeconds = (e: Exercise) => e.duration / motionRate(e)
-export const rateSummary = (e: Exercise) =>
-  `${isHold(e) ? '자세 유지' : `운동 ${motionRate(e)}배`} · 구령 ${cueRate(e)}배`
+export const rateSummary = (e: Exercise) => isHold(e) ? `자세 유지 · 구령 ${cueRate(e)}배`
+  : motionRate(e) === cueRate(e) ? `속도 ${motionRate(e)}배` : `운동 ${motionRate(e)}배 · 구령 ${cueRate(e)}배`

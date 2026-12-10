@@ -1,6 +1,6 @@
 import { resolveCue, type CueOptions } from './audioAssets'
 import { playClip, unlockPlayback, updateMusicGain, warmClip, type ClipWindow } from './audioPlayback'
-import { COUNT_CLIPS, koreanCount } from './counting'
+import { COUNT_CLIPS, koreanCount, spokenNumber } from './counting'
 import type { TrackId } from './tracks'
 import { SPEEDS } from './tempo'
 export const AUDIO_NOTICE_EVENT = 'studio-audio-notice'
@@ -78,7 +78,7 @@ export function stopSpeech() {
 }
 const speechBusy = () => Boolean(speech || utterance)
 export function warmCounts(first: number, target: number) {
-  for (let n = first; n <= Math.min(first + 2, target, COUNT_CLIPS); n++) warmClip(`count-${n}`)
+  for (let n = first; n <= Math.min(first + 2, target); n++) warmClip(`count-${spokenNumber(n)}`)
 }
 type CountOptions = { rate?: number; window?: ClipWindow; onEnd?: () => void; onSkip?: () => void }
 export function speakCount(n: number, { rate: requestedRate, window: slot, onEnd, onSkip }: CountOptions = {}) {
