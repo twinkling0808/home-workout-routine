@@ -9,7 +9,7 @@ const gain = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ?
 const report = (text: string) => window.dispatchEvent(new CustomEvent<string>(AUDIO_NOTICE_EVENT, { detail: text }))
 const blocked = (error: unknown) => error instanceof Error && error.name === 'NotAllowedError'
 const cuePlaybackRate = (value?: number) => SPEEDS.find(rate => rate === value) ?? 1
-let musicVolume = .6
+let musicVolume = .45
 let ducked = false
 let bookmark: { id: TrackId; runId: string; offset: number } | undefined
 let musicOwner: { id: TrackId; runId: string } | undefined
@@ -29,6 +29,7 @@ export function setDucked(value: boolean) {
   ducked = value
   updateMusicGain(effectiveMusicVolume())
 }
+export const getMusicVolume = () => musicVolume
 export function setMusicVolume(volume: number) {
   musicVolume = gain(volume)
   updateMusicGain(effectiveMusicVolume())

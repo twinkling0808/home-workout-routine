@@ -50,7 +50,7 @@ export default function App() {
   },[])
   useEffect(()=>{void load()},[load])
   useEffect(()=>{
-    document.title=`${page==='studio'?'운동 스튜디오':page==='history'?'운동 기록':'루틴 설정'} · 데일리 무브셋`
+    document.title=`${page==='studio'?'운동 스튜디오':page==='history'?'운동 기록':'설정'} · 데일리 무브셋`
   },[page])
   const navigate=(p:Page)=>{
     if(page===p)return
@@ -82,7 +82,7 @@ export default function App() {
   const ready=()=>guard(()=>{workout.reset();setPage('studio')})
   return <div className="app-shell"><Header page={page} navigate={p=>{if(p==='settings')setEditId(undefined);navigate(p)}}/>
     <main className="page-container">
-      {page==='settings'?<Settings routines={routines} onChange={load} initialId={editId} onBack={()=>navigate('studio')}/>:
+      {page==='settings'?<Settings routines={routines} onChange={load} initialId={editId} trackSelection={trackSelection} onBack={()=>navigate('studio')}/>:
       page==='history'?<History onBack={()=>navigate('studio')}/>:
       workout.mode==='completed'&&workout.pending?<Completion record={workout.pending} status={workout.saveState}
         onRetry={workout.retry} onHistory={()=>navigate('history')} onReturn={ready}/>:

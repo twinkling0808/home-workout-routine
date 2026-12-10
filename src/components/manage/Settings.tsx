@@ -10,12 +10,23 @@ import { automaticCue, coverKind } from '../../lib/movements'
 import { ExerciseEditor, newExercise } from './ExerciseEditor'
 import { Backup } from './Backup'
 import { Lock } from './Lock'
+import { MusicSettings } from './MusicSettings'
+import type { TrackSelection } from '../TrackPicker'
 import './manage.css'
 const blank=():Routine=>({id:-1,name:'',category:'전신',exercises:[newExercise()]})
 const copy=(r:Routine):Routine=>({...r,exercises:r.exercises.map(e=>({...e}))})
-export function Settings({routines,onChange,onBack,initialId}:{
-  routines:Routine[];onChange:()=>Promise<void>;onBack:()=>void;initialId?:number
+type Tab='routine'|'music'|'general'
+const TABS:[Tab,string][]=[['routine','루틴'],['music','배경음악'],['general','일반']]
+const TAB_KEY='settings-tab-v1'
+const savedTab=():Tab=>{
+  try{const v=localStorage.getItem(TAB_KEY);return v==='music'||v==='general'?v:'routine'}catch{return 'routine'}
+}
+export function Settings({routines,onChange,onBack,initialId,trackSelection}:{
+  routines:Routine[];onChange:()=>Promise<void>;onBack:()=>void;initialId?:number;trackSelection:TrackSelection
 }) {
+  // Opening a routine to edit always lands on the routine tab; otherwise the last tab is remembered.
+  const [tab,setTab]=useState<Tab>(()=>initialId===undefined?savedTab():'routine')
+  const [nextTab,setNextTab]=useState<Tab|null>(null)
   const [draft,setDraft]=useState<Routine>(()=>{
     const r=routines.find(v=>v.id===initialId)??routines[0]
     return initialId===-1||!r?blank():copy(r)
@@ -29,7 +40,20 @@ export function Settings({routines,onChange,onBack,initialId}:{
   const fresh=draft.id<0
   useEffect(()=>()=>stopSpeech(),[])
   const edit=(next:Routine)=>{setDraft(next);setDirty(true);setFeedback('')}
-  const pick=(next:Routine)=>{setDraft(copy(next));setDirty(false);setFeedback('');setCheck(null)}
+  const pick=(next:Routine)=>{setDraft(copy(next));setDirty(false);setFeedback('');setCheck(null);setNextTab(null)}
+  const openTab=(next:Tab)=>{
+    if(next===tab)return
+    if(dirty){setNextTab(next);setTarget(null);setCheck('discard');return}
+    setTab(next)
+    try{localStorage.setItem(TAB_KEY,next)}catch{/* storage blocked: tab is not remembered */}
+  }
+  const leaveTab=()=>{
+    if(!nextTab)return
+    pick(routines.find(r=>r.id===draft.id)??routines[0]??blank())
+    setTab(nextTab)
+    try{localStorage.setItem(TAB_KEY,nextTab)}catch{/* ignore */}
+    setNextTab(null)
+  }
   const choose=(next:Routine)=>{
     if(dirty){setTarget(next);setCheck('discard')}else pick(next)
   }
@@ -76,10 +100,16 @@ export function Settings({routines,onChange,onBack,initialId}:{
     ;[next[index],next[index+dir]]=[next[index+dir],next[index]]
     edit({...draft,exercises:next})
   }
-  return <><div className="page-intro"><div><div className="studio-eyebrow"><i/>나의 루틴 관리</div>
-    <h1>루틴 설정</h1><p>동작과 휴식 시간을 조합해, 나에게 맞는 루틴을 만드세요.</p></div>
+  return <><div className="page-intro"><div><div className="studio-eyebrow"><i/>나의 설정</div>
+    <h1>설정</h1></div>
     <button className="guide-button" onClick={onBack}><Icon name="back" size={15}/>스튜디오로</button></div>
-    <div className="studio-layout"><aside className="routine-library glass"><div className="library-heading">
+    <div className="settings-tabs" role="tablist" aria-label="설정 구분">{TABS.map(([id,label])=>
+      <button key={id} type="button" role="tab" aria-selected={id===tab} className={id===tab?'active':''}
+        onClick={()=>openTab(id)}>{label}</button>)}</div>
+    {tab==='music'&&<MusicSettings selection={trackSelection}/>}
+    {tab==='general'&&<><Lock/><Backup/>
+      <p className="app-version">데일리 무브셋 v{__APP_VERSION__} · {__BUILD_DATE__}{__BUILD_COMMIT__&&` · ${__BUILD_COMMIT__}`}</p></>}
+    {tab==='routine'&&<div className="studio-layout"><aside className="routine-library glass"><div className="library-heading">
       <span className="label-icon"><Icon name="layers" size={18}/></span><h2>내 루틴</h2>
       <span className="count-badge">{routines.length}</span></div><div className="routine-library-list">
       {routines.map(r=><button key={r.id} disabled={busy} onClick={()=>choose(r)} aria-pressed={r.id===draft.id}
@@ -111,15 +141,12 @@ export function Settings({routines,onChange,onBack,initialId}:{
       {feedback&&<p role="status" className={`form-feedback ${failed?'error':''}`}>{feedback}</p>}
       <div className="editor-bottom"><span><Icon name="timer" size={15}/>총 {durationText(lengthOf(draft)||0)}</span>
         <button className="primary-button" type="submit"><Icon name="check" size={15}/>{busy?'저장 중…':'루틴 저장'}</button></div>
-    </fieldset></form></div>
+    </fieldset></form></div>}
     {check&&<Dialog title={check==='delete'?'루틴을 삭제할까요?':'편집한 내용을 닫을까요?'} onClose={()=>setCheck(null)}>
       <p className="confirm-text">{check==='delete'?`‘${draft.name}’ 루틴을 목록에서 삭제해요. 완료한 운동 기록은 그대로 남아요.`:
         '저장하지 않은 변경 사항은 사라져요.'}</p><div className="dialog-actions">
         <button className="secondary-button" onClick={()=>setCheck(null)}>취소</button>
-        <button className="primary-button" onClick={()=>check==='delete'?void remove():target&&pick(target)}>
+        <button className="primary-button" onClick={()=>check==='delete'?void remove():nextTab?leaveTab():target&&pick(target)}>
           {check==='delete'?'삭제하기':'변경 사항 닫기'}</button></div></Dialog>}
-    <Lock/>
-    <Backup/>
-    <p className="app-version">데일리 무브셋 v{__APP_VERSION__} · {__BUILD_DATE__}{__BUILD_COMMIT__&&` · ${__BUILD_COMMIT__}`}</p>
   </>
 }

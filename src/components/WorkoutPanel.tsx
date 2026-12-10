@@ -5,7 +5,7 @@ import { cueRate, motionRate, exerciseSeconds } from '../lib/tempo'
 import { SessionTimer } from './SessionTimer'
 import { PlaybackTempo } from './PlaybackTempo'
 import { currentStep, type Mode } from '../lib/useWorkout'
-import { speak, previewCounts, setMusicVolume, startMusic, stopMusic, stopSpeech, unlockAudio } from '../lib/sound'
+import { speak, previewCounts, getMusicVolume, setMusicVolume, startMusic, stopMusic, stopSpeech, unlockAudio } from '../lib/sound'
 import { koreanCount, spokenNumber } from '../lib/counting'
 import { useWorkoutCoach } from '../lib/useWorkoutCoach'
 import { useWakeLock } from '../lib/useWakeLock'
@@ -24,7 +24,7 @@ export function WorkoutPanel({routine, sets, onSets, mode, elapsed, runId, readE
 }) {
   const [voice, setVoice] = useState(true)
   const [music, setMusic] = useState(true)
-  const [volume, setVolume] = useState(.45)
+  const [volume, setVolume] = useState(getMusicVolume)
   const [sampling, setSampling] = useState(false)
   const [musicIssue, setMusicIssue] = useState('')
   const [expanded, setExpanded] = useState(false)
@@ -96,7 +96,7 @@ export function WorkoutPanel({routine, sets, onSets, mode, elapsed, runId, readE
     <div className="player-controls"><div className="play-controls">
       <button className="primary-button play-button" onClick={onPlay}><Icon name={active ? 'pause' : 'play'} size={16}/>
         {active ? '일시정지' : mode === 'paused' ? '운동 재개' : '운동 시작'}</button>
-      <button className="reset-button" title={mode === 'idle' ? '루틴 설정' : '운동 초기화'}
+      <button className="reset-button" title={mode === 'idle' ? '설정' : '운동 초기화'}
         aria-label={mode === 'idle' ? '선택한 루틴 설정' : '운동 초기화'} onClick={mode === 'idle' ? onSettings : onReset}>
         <Icon name={mode === 'idle' ? 'settings' : 'reset'} size={17}/></button>
       {mode === 'idle' && <div className="set-stepper" role="group" aria-label="세트 수">

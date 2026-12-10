@@ -11,7 +11,7 @@ export function Header({page, navigate}:{page:Page;navigate:(p:Page)=>void}) {
   return <header className="site-header"><div className="header-wrap">
     <button className="brand-link" aria-label="데일리 무브셋 운동 스튜디오" onClick={()=>navigate('studio')}><Brand/></button>
     <nav aria-label="주 메뉴">{([
-      ['studio','activity','운동 스튜디오'],['history','history','운동 기록'],['settings','settings','루틴 설정'],
+      ['studio','activity','운동 스튜디오'],['history','history','운동 기록'],['settings','settings','설정'],
     ] as const).map(([id,icon,label])=><button key={id} className={id===page?'selected':''}
       aria-current={id===page?'page':undefined} onClick={()=>navigate(id)}><Icon name={icon} size={18}/>{label}</button>)}</nav>
     <span className="header-date"><Icon name="calendar" size={16}/>{date}</span>

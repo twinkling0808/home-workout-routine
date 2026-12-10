@@ -21,6 +21,6 @@ export function RoutineDetails({routine,onClose,onEdit}:{routine:Routine;onClose
       <div><strong>{e.name}</strong><small>설정 {targetText(e)} · 운동 {durationText(workSeconds(e))}
         {i<routine.exercises.length-1&&e.rest>0?` · 휴식 ${durationText(e.rest)}`:''}</small>
         <small>{rateSummary(e)}</small></div>
-      </li>)}</ol><button className="secondary-button full" onClick={onEdit}><Icon name="settings" size={16}/>루틴 설정 열기</button>
+      </li>)}</ol><button className="secondary-button full" onClick={onEdit}><Icon name="settings" size={16}/>루틴 편집 열기</button>
   </Dialog>
 }
