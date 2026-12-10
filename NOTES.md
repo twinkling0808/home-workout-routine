@@ -40,6 +40,11 @@
 - 유지 동작 앞에 5초 준비 구간(`HOLD_LEAD`)을 고정으로 둠. 이 동안 시작 안내가 나오고 타이머는 설정한 유지 시간(예: 20초)에 멈춰 "자세 준비"로 표시, 끝나면 유지 시간 카운트다운 시작
 - 타이머·진행률·총 시간은 준비 구간 포함(`exerciseSeconds`), 화면에 보이는 동작 시간은 준비 제외(`workSeconds`). 횟수 동작은 영향 없음
 
+## 배경음악
+- 3곡(`first-bounce` 팝 펑크 140, `core-flow` 디스코 하우스 128, `final-lift` 일렉트로 댄스 138)은 `tools/make-tracks.py`로 합성한 오리지널 루프 (약 85~90초, 160kbps, -15.5 LUFS, 이음새 없이 반복)
+- 다시 만들거나 손볼 때: `python3 tools/make-tracks.py` (numpy, scipy, ffmpeg 필요) → `public/media/sound/*.mp3` 덮어쓰기. 곡 이름·BPM·설명은 `src/lib/tracks.ts`
+- 보류: 사용자가 음원 파일을 올려 쓰는 기능 (방문자 기기 IndexedDB에 저장하는 방식을 생각 중)
+
 ## 세트 수
 - 스튜디오에서 시작 전에 루틴별 세트 수(1~20)를 정하는 ± 입력, 기기에 기억됨 (`src/lib/sets.ts`, localStorage)
 - 세트 수만큼 루틴을 이어 붙여 한 번에 진행 (`expandSets`). 세트 사이 휴식은 마지막 동작 휴식과 30초 중 큰 값
