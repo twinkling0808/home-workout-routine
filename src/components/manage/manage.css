@@ -64,3 +64,5 @@
 .record-details .detail-list{margin-bottom:8px}
 .record-details .detail-list small{margin-left:auto}
 @media(max-width:640px){.editor-panel,.history-panel{padding:16px}.editor-heading h2,.history-filter h2{font-size:20px}.editor-heading{margin-bottom:16px}.editor-panel input,.editor-panel select{font-size:12px;padding-left:8px}.form-row{gap:8px}.form-row.three{gap:6px}.exercise-editor{padding:11px}.edit-section-title small{font-size:10px}.date-controls{width:100%}.date-controls label{flex:1}.journal-stats>div{padding:0 9px}.journal-stats span{font-size:10px;gap:4px}.journal-stats svg{width:12px}.journal-stats strong{font-size:23px}.journal-stats small{font-size:11px}.journal-empty p{font-size:11px}.record-details .detail-list{font-size:12px}.record-details .detail-list small{font-size:10px}.unit-input>span{right:8px}.form-row label,.cue-field{font-size:11px}}
+
+.app-version{margin:22px 0 4px;text-align:center;font-size:.75rem;color:var(--color-muted);letter-spacing:.02em}

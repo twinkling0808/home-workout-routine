@@ -109,5 +109,6 @@ export function Settings({routines,onChange,onBack,initialId}:{
         <button className="secondary-button" onClick={()=>setCheck(null)}>취소</button>
         <button className="primary-button" onClick={()=>check==='delete'?void remove():target&&pick(target)}>
           {check==='delete'?'삭제하기':'변경 사항 닫기'}</button></div></Dialog>}
+    <p className="app-version">데일리 무브셋 v{__APP_VERSION__} · {__BUILD_DATE__}{__BUILD_COMMIT__&&` · ${__BUILD_COMMIT__}`}</p>
   </>
 }
