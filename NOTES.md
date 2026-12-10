@@ -1,0 +1,43 @@
+# 데일리 무브셋 — 작업 메모
+
+새 대화에서 이 저장소를 불러올 때 먼저 읽는 파일입니다.
+
+## 개요
+- 앱 이름: 데일리 무브셋 (홈트 루틴 웹앱, PWA)
+- 저장소: `twinkling0808/home-workout-routine`
+- 프론트: React + Vite + TypeScript, 화면은 모두 한국어
+- 백엔드: Cloudflare Worker (`worker/index.ts`) + D1(SQLite)
+- 빌드된 화면(`dist/`)은 Worker의 `ASSETS`로 제공, `/api/*`는 Worker가 먼저 처리
+
+## 배포
+- `main`에 푸시하면 Cloudflare Workers Builds가 자동 배포 (build `npm run build`, deploy `npx wrangler deploy`)
+- Worker 이름은 Cloudflare 프로젝트 이름과 같아야 함: `home-workout-routine` (`wrangler.toml`)
+- 주소: `home-workout-routine.aylalab.workers.dev`
+- D1: `home-workout-routine` (database_id는 `wrangler.toml`)
+- 작업 샌드박스에서는 Cloudflare API에 접근할 수 없어 직접 배포 불가 → 푸시로만 배포
+- 로컬 확인: `npm run worker:dev` (8787), Vite 프록시가 여기로 연결됨
+- 타입 검사: `npx tsc --noEmit -p .`, Worker는 `--lib ES2022 --types @cloudflare/workers-types --skipLibCheck`
+
+## 구령·시간 규칙 (`src/lib`)
+- 구령은 1~10까지 말하고 다시 1부터 (`spokenNumber`). 화면 큰 글씨도 같은 숫자, 작은 글씨는 실제 회차
+- 속도는 하나로 통합: 영상·구령·운동 시간이 같이 변함 (벽 스쿼트 같은 유지 동작은 구령 속도만)
+- 운동 편집에서는 "한 회당 시간(초)"을 입력하면 총 시간 자동 계산 (`durationForPace`)
+- 트라이셉스 킥백: 15회 35초 (약 2초/회). 기존 DB는 `kickback_pace_v1` 마커로 한 번만 자동 수정
+- 기록에 저장된 과거 스냅샷은 바뀌지 않음
+
+## DB 초기화
+- 첫 API 호출 때 테이블 생성과 시드가 실행됨 (`initDatabase`), 시드 여부는 `routine_app_metadata` 키로 구분
+
+## 보류 중
+- **DayBook 연동**: 운동 완료 화면에 버튼을 두고, 누르면 DayBook이 열리며 홈트 기록이 자동 생성되게 함
+  - 필요한 것: DayBook HTML 파일, 접속 주소, 기록을 넣을 카테고리
+  - DayBook은 브라우저 로컬 저장소를 쓰는 단일 HTML 웹앱이라 링크로 값을 넘기는 방식으로 설계
+
+## 디자인 취향
+- 화면 설명 문구는 최소화, 값과 짧은 안내만
+- 깔끔하고 촌스럽지 않게, 색은 시안 여러 개 중에서 고르는 방식
+- 기존 색 테마 세트(이화그린+배꽃, 학교파랑+노랑, 데이북)는 앱 테마로 선택 가능해야 함
+- 아이콘은 2색 미니멀. 앱 아이콘은 스텝잭 별 모양, 허브(`twinkling0808/mainhub`, "Ayla's Main Hub")는 허브 노드 모양
+
+## 관련 저장소
+- `twinkling0808/mainhub`: 허브 사이트 (아이콘·PWA 설정 완료)
