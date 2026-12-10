@@ -8,6 +8,7 @@ import { currentStep, type Mode } from '../lib/useWorkout'
 import { speak, previewCounts, setMusicVolume, startMusic, stopMusic, stopSpeech, unlockAudio } from '../lib/sound'
 import { koreanCount, spokenNumber } from '../lib/counting'
 import { useWorkoutCoach } from '../lib/useWorkoutCoach'
+import { useWakeLock } from '../lib/useWakeLock'
 import { TrackPicker, type TrackSelection } from './TrackPicker'
 import { instructions, isHold, automaticCue } from '../lib/movements'
 import { ExerciseStage } from './ExerciseStage'
@@ -31,6 +32,7 @@ export function WorkoutPanel({routine, mode, elapsed, runId, readElapsed, volume
   const cue = step.rest ? `잠시 휴식하세요. 다음 동작은 ${exercise.name}입니다.` : exercise.cue || automaticCue(exercise)
   const active = mode === 'running'
   const held = isHold(exercise)
+  useWakeLock(mode === 'running' || mode === 'paused')
   const playback = active ? 'running' : mode === 'paused' ? 'paused' : 'ready'
   const total = lengthOf(routine)
   const percent = Math.min(100, Math.floor(elapsed / total * 100))
