@@ -1,5 +1,5 @@
 import { audioUrl } from './audioAssets'
-import { isTrackId } from './tracks'
+import { isMusicId } from './tracks'
 type Playback = { stop: () => number }
 export type ClipWindow = { remaining: () => number; startWithin: () => number }
 type ClipOptions = {
@@ -37,8 +37,8 @@ function loadClip(ctx: AudioContext, id: string) {
   const cached = decoded.get(id)
   if (cached) return cached
   // Long stereo loops are much larger once decoded. Keep only the chosen track and the short cues.
-  if (isTrackId(id)) {
-    for (const key of decoded.keys()) if (isTrackId(key)) decoded.delete(key)
+  if (isMusicId(id)) {
+    for (const key of decoded.keys()) if (isMusicId(key)) decoded.delete(key)
   }
   const request = fetch(audioUrl(id), { signal: globalThis.AbortSignal?.timeout?.(8000) }).then(response => {
     if (!response.ok) throw Error(`Audio request failed (${response.status})`)

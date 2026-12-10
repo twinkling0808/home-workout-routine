@@ -8,7 +8,7 @@ export function StudioSound({ trackId, onOpen }: { trackId: TrackId; onOpen: () 
       <span className="track-bpm">{TRACKS.length}곡</span></div>
     <button className="studio-track" onClick={onOpen} aria-label={`${track.title} 사운드 설정 열기`}>
       <TrackSleeve id={track.id}/>
-      <span className="studio-track-title"><strong>{track.title}</strong><small>{track.genre} · {track.bpm} BPM</small></span>
+      <span className="studio-track-title"><strong>{track.title}</strong><small>{track.bpm ? `${track.genre} · ${track.bpm} BPM` : track.genre}</small></span>
       <span className="track-open"><Icon name="list" size={15}/></span>
     </button>
     <div className="shelf-footer"><span className="shelf-stack" aria-hidden="true">

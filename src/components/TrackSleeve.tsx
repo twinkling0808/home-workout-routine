@@ -1,13 +1,17 @@
-import type { TrackId } from '../lib/tracks'
+import { isLocalTrackId, type TrackId } from '../lib/tracks'
 
 // Three screen-printed sleeves for one training series; no external artwork.
 const sleeves = {
   'first-bounce': { paper: '#ffe9c7', ink: '#bd4934', label: 'BOUNCE', number: '01' },
   'core-flow': { paper: '#cce6df', ink: '#125c59', label: 'FLOW', number: '02' },
   'final-lift': { paper: '#293460', ink: '#e0ee98', label: 'LIFT', number: '03' },
+  'golden-storm': { paper: '#f6e3a1', ink: '#8a5a12', label: 'STORM', number: '04' },
+  'positive-energy': { paper: '#f7d6cf', ink: '#a33b5a', label: 'ENERGY', number: '05' },
 }
+// Songs added on this device get a plain sleeve with no printed series number.
+const localSleeve = { paper: '#e4ebe6', ink: '#3f6a60', label: 'MY MIX', number: '' }
 export function TrackSleeve({ id }: { id: TrackId }) {
-  const { paper, ink, label, number } = sleeves[id]
+  const { paper, ink, label, number } = isLocalTrackId(id) ? localSleeve : sleeves[id]
   return <span className="track-sleeve" aria-hidden="true">
     <svg viewBox="0 0 64 64" width="64" height="64" fill="none" focusable="false">
       <rect width="64" height="64" fill={paper}/>

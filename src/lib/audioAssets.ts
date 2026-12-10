@@ -1,5 +1,6 @@
 import phrases from '../../tools/audio/phrases.json'
-import { isTrackId } from './tracks'
+import { isLocalTrackId, isTrackId } from './tracks'
+import { localAudioUrl } from './localTracks'
 export type CueOptions = { rest?: boolean; kind?: string; rate?: number }
 const nativeCounts: Readonly<Record<string, string>> = {
   '12': '열두', '15': '열다섯', '16': '열여섯', '20': '스무', '24': '스물네', '30': '삼십',
@@ -13,8 +14,8 @@ function normalize(text: string) {
 }
 const clips = new Map(Object.entries(phrases).map(([id, text]) => [normalize(text), id]))
 const restPrefix = normalize('잠시 휴식하세요')
-export const audioUrl = (clip: string) =>
-  `${import.meta.env.BASE_URL}media/${isTrackId(clip) ? 'sound' : 'coach'}/${clip}.mp3`
+export const audioUrl = (clip: string) => isLocalTrackId(clip) ? localAudioUrl(clip)
+  : `${import.meta.env.BASE_URL}media/${isTrackId(clip) ? 'sound' : 'coach'}/${clip}.mp3`
 export function resolveCue(text: string, options: CueOptions) {
   const key = normalize(text)
   const isRest = options.rest || key.startsWith(restPrefix)

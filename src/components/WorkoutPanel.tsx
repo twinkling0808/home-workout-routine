@@ -10,6 +10,7 @@ import { koreanCount, spokenNumber } from '../lib/counting'
 import { useWorkoutCoach } from '../lib/useWorkoutCoach'
 import { useWakeLock } from '../lib/useWakeLock'
 import { TrackPicker, type TrackSelection } from './TrackPicker'
+import { ensureTrackReady } from '../lib/localTracks'
 import { instructions, isHold, automaticCue } from '../lib/movements'
 import { ExerciseStage } from './ExerciseStage'
 import { Dialog } from './Dialog'
@@ -49,13 +50,19 @@ export function WorkoutPanel({routine, sets, onSets, mode, elapsed, runId, readE
   const trackId = trackSelection.trackId
   useEffect(() => {
     if (!musicMode) return
-    setMusicIssue('')
-    startMusic(trackId, musicMode === 'workout' ? runId : null, message => {
+    let cancelled = false
+    const fail = (message: string) => {
       setMusicIssue(message)
       if (musicMode === 'preview') setSampling(false)
       else setMusic(false)
+    }
+    setMusicIssue('')
+    void ensureTrackReady(trackId).then(ready => {
+      if (cancelled) return
+      if (!ready) fail('이 기기에서 곡을 찾지 못했어요. 다른 곡을 골라 주세요.')
+      else startMusic(trackId, musicMode === 'workout' ? runId : null, fail)
     })
-    return stopMusic
+    return () => { cancelled = true; stopMusic() }
   }, [musicMode, trackId, runId])
   useEffect(() => { setMusicVolume(volume) }, [volume])
   const listen = () => { unlockAudio(); phrase() }

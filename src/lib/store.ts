@@ -1,6 +1,6 @@
 import { api } from './api'
 import { isOwner } from './owner'
-import { DEFAULT_TRACK_ID, isTrackId, type TrackId } from './tracks'
+import { DEFAULT_TRACK_ID, isTrackId, type BuiltinTrackId } from './tracks'
 import type { Routine, WorkoutRecord } from './types'
 
 // One door for routines, records and the chosen track. The owner's device talks to the server;
@@ -66,14 +66,14 @@ export const store = {
     save(SESSIONS, [...all, { ...record, id: nextId(all) }])
   },
 
-  track: async (): Promise<TrackId> => {
+  track: async (): Promise<BuiltinTrackId> => {
     if (!isOwner()) { const id = load<unknown>(TRACK); return isTrackId(id) ? id : DEFAULT_TRACK_ID }
     const data = await ok<{ track_id?: unknown } | null>(await api('settings/soundtrack', { cache: 'no-store' }))
     if (!isTrackId(data?.track_id)) throw new Error('Unexpected soundtrack selection')
     return data.track_id
   },
 
-  saveTrack: async (id: TrackId): Promise<TrackId> => {
+  saveTrack: async (id: BuiltinTrackId): Promise<BuiltinTrackId> => {
     if (!isOwner()) { save(TRACK, id); return id }
     const data = await ok<{ track_id?: unknown } | null>(await api('settings/soundtrack', jsonInit('PUT', { track_id: id })))
     if (!isTrackId(data?.track_id)) throw new Error('Unexpected soundtrack selection')

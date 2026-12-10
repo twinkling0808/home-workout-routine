@@ -40,8 +40,17 @@
 - 유지 동작 앞에 5초 준비 구간(`HOLD_LEAD`)을 고정으로 둠. 이 동안 시작 안내가 나오고 타이머는 설정한 유지 시간(예: 20초)에 멈춰 "자세 준비"로 표시, 끝나면 유지 시간 카운트다운 시작
 - 타이머·진행률·총 시간은 준비 구간 포함(`exerciseSeconds`), 화면에 보이는 동작 시간은 준비 제외(`workSeconds`). 횟수 동작은 영향 없음
 
+## 내 음악 추가 (기기별 저장)
+- 사운드 설정의 "내 음악 추가"로 각자 mp3·m4a·wav 등을 넣음. 25MB 이하, 최대 10곡, 재생 가능 여부를 먼저 확인
+- 파일은 이 기기의 IndexedDB(`daily-moveset-music`)에만 저장. 서버·D1에는 올라가지 않음. 백업 JSON에도 포함되지 않음
+- 고른 곡은 `local-track-choice-v1`(localStorage)에 기억되며 서버 선택보다 우선. 기본 곡을 고르면 해제되고 서버에 저장
+- 구현: `src/lib/localTracks.ts`(저장·재생 URL), `src/lib/tracks.ts`(`local-` 아이디와 정보), `useTrackSelection.ts`, `TrackPicker.tsx`
+- 내 음악은 반복 재생이 이음새 없이 맞지 않을 수 있음(원곡 루프와 달리 직접 맞춘 루프가 아님)
+
 ## 배경음악
 - 3곡(`first-bounce` 팝 펑크 140, `core-flow` 디스코 하우스 128, `final-lift` 일렉트로 댄스 138)은 `tools/make-tracks.py`로 합성한 오리지널 루프 (약 85~90초, 160kbps, -15.5 LUFS, 이음새 없이 반복)
+- 추가 2곡(`golden-storm` 골든 스톰, `positive-energy` 포지티브 에너지)은 Mixkit 음원(Stock Music Free License: 웹 공개 재생·배포 허용, 게임·CD/DVD·방송·리믹스 불가, 출처 표기는 곡 설명에 'Mixkit'으로 표시). 원본 메타데이터 유지. `make-tracks.py`가 만들지 않으므로 별도 파일. -15.5 LUFS, 160kbps mp3로 인코딩. 장르·BPM 표기는 자동 분석 추정값
+- 곡을 추가·제거할 때 같이 고칠 곳: `src/lib/tracks.ts`, `src/components/TrackSleeve.tsx`, `worker/index.ts`의 `TRACK_IDS`(서버가 없는 곡을 쓰던 기록은 기본 곡으로 바뀜)
 - 다시 만들거나 손볼 때: `python3 tools/make-tracks.py` (numpy, scipy, ffmpeg 필요) → `public/media/sound/*.mp3` 덮어쓰기. 곡 이름·BPM·설명은 `src/lib/tracks.ts`
 - 보류: 사용자가 음원 파일을 올려 쓰는 기능 (방문자 기기 IndexedDB에 저장하는 방식을 생각 중)
 

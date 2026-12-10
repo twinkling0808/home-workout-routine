@@ -8,7 +8,7 @@ interface Env {
   ASSETS: Fetcher;
 }
 
-const TRACK_IDS = ['first-bounce', 'core-flow', 'final-lift'] as const;
+const TRACK_IDS = ['first-bounce', 'core-flow', 'final-lift', 'golden-storm', 'positive-energy'] as const;
 type TrackId = (typeof TRACK_IDS)[number];
 const DEFAULT_TRACK_ID: TrackId = 'first-bounce';
 
@@ -319,7 +319,7 @@ async function initDatabase(db: D1Database): Promise<void> {
   ]);
 
   // Retire obsolete song preferences without touching routines or workout records.
-  await db.prepare(`UPDATE soundtrack_settings SET track_id = ? WHERE track_id NOT IN (?, ?, ?)`)
+  await db.prepare(`UPDATE soundtrack_settings SET track_id = ? WHERE track_id NOT IN (${TRACK_IDS.map(() => '?').join(', ')})`)
     .bind(DEFAULT_TRACK_ID, ...TRACK_IDS).run();
 
   // Seed markers keep intentionally deleted examples deleted.
