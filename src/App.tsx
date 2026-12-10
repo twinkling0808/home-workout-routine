@@ -4,6 +4,7 @@ import type { Page, Routine } from './lib/types'
 import { useWorkout, currentStep } from './lib/useWorkout'
 import { unlockAudio } from './lib/sound'
 import { useTrackSelection } from './lib/useTrackSelection'
+import { expandSets, useSets } from './lib/sets'
 import { Header } from './components/Header'
 import { AudioNotice } from './components/AudioNotice'
 import { Icon } from './components/Icon'
@@ -34,7 +35,11 @@ export default function App() {
   const trackSelection=useTrackSelection()
   const [confirm,setConfirm]=useState<{message:string;action:()=>void}|null>(null)
   const workout=useWorkout()
-  const selected=workout.routine??routines.find(r=>r.id===selectedId)??routines[0]
+  const {setsOf,setSets}=useSets()
+  const selected=routines.find(r=>r.id===(workout.routine?.id??selectedId))??routines[0]
+  // While a run is active the panel follows the repeated routine; otherwise it previews the chosen number of sets.
+  const sets=selected?(workout.routine?Math.round(workout.routine.exercises.length/selected.exercises.length)||1:setsOf(selected.id)):1
+  const shown=selected?(workout.routine??expandSets(selected,sets)):undefined
   const load=useCallback(async()=>{
     setError(false)
     try {
@@ -67,7 +72,7 @@ export default function App() {
       setConfirm({message:'아직 저장되지 않은 운동 기록이 있어요. 저장하지 않고 이동할까요?',action})
     }else action()
   }
-  const start=(r:Routine)=>{unlockAudio();setSelectedId(r.id);workout.start(r)}
+  const start=(r:Routine)=>{unlockAudio();setSelectedId(r.id);workout.start(expandSets(r,setsOf(r.id)))}
   const showSession=()=>{
     if(!window.matchMedia('(max-width: 800px)').matches)return
     requestAnimationFrame(()=>{
@@ -93,13 +98,13 @@ export default function App() {
           <p>원하는 동작과 시간을 설정해 나만의 운동을 시작하세요.</p>
           <button className="primary-button" onClick={()=>settings(-1)}>새 루틴 만들기</button></div>:
         <div className="studio-layout"><div className="session-column">
-          <WorkoutPanel routine={selected} mode={workout.mode} elapsed={workout.elapsed}
+          <WorkoutPanel routine={shown!} sets={sets} onSets={n=>setSets(selected.id,n)} mode={workout.mode} elapsed={workout.elapsed}
             trackSelection={trackSelection}
             runId={workout.runId} readElapsed={workout.readElapsed} volumeOpen={soundOpen} setVolumeOpen={setSoundOpen}
             onPlay={()=>{unlockAudio();if(workout.mode==='running')workout.pause();
               else {if(workout.mode==='paused')workout.resume();else start(selected);showSession()}}}
             onReset={ready} onSettings={()=>settings(selected.id)}/>
-          <Sequence routine={selected} index={currentStep(selected,workout.elapsed).index} onDetails={()=>setDialog('details')}/>
+          <Sequence routine={selected} index={currentStep(shown!,workout.elapsed).index%selected.exercises.length} onDetails={()=>setDialog('details')}/>
         </div><RoutineLibrary routines={routines} selected={selected.id} trackId={trackSelection.trackId}
           onSelect={r=>guard(()=>{start(r);showSession()})} onAdd={()=>settings(-1)} onSound={()=>setSoundOpen(true)}/></div>}
       </>}

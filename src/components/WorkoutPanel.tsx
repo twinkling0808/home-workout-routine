@@ -14,9 +14,10 @@ import { instructions, isHold, automaticCue } from '../lib/movements'
 import { ExerciseStage } from './ExerciseStage'
 import { Dialog } from './Dialog'
 import { Icon } from './Icon'
-export function WorkoutPanel({routine, mode, elapsed, runId, readElapsed, volumeOpen, setVolumeOpen,
+import { MAX_SETS } from '../lib/sets'
+export function WorkoutPanel({routine, sets, onSets, mode, elapsed, runId, readElapsed, volumeOpen, setVolumeOpen,
   onPlay, onReset, onSettings, trackSelection}: {
-  routine: Routine; mode: Mode; elapsed: number; onPlay: () => void; onReset: () => void; onSettings: () => void
+  routine: Routine; sets: number; onSets: (n: number) => void; mode: Mode; elapsed: number; onPlay: () => void; onReset: () => void; onSettings: () => void
   runId: string; readElapsed: () => number; volumeOpen: boolean; setVolumeOpen: (open: boolean) => void
   trackSelection: TrackSelection
 }) {
@@ -28,6 +29,8 @@ export function WorkoutPanel({routine, mode, elapsed, runId, readElapsed, volume
   const [expanded, setExpanded] = useState(false)
   const step = currentStep(routine, elapsed)
   const shownIndex = step.index + (step.rest ? 1 : 0)
+  const perSet = routine.exercises.length / sets
+  const setNo = Math.min(sets, Math.floor(shownIndex / perSet) + 1)
   const exercise = routine.exercises[shownIndex]
   const cue = step.rest ? `잠시 휴식하세요. 다음 동작은 ${exercise.name}입니다.` : exercise.cue || automaticCue(exercise)
   const active = mode === 'running'
@@ -64,8 +67,8 @@ export function WorkoutPanel({routine, mode, elapsed, runId, readElapsed, volume
         <a className="routine-jump" href="#library-title" aria-label="내 루틴 목록으로 이동"><Icon name="chevron" size={16}/></a>
       </h2></div>
       <span role="status" className={`status-chip ${active ? 'live' : ''}`}><i/>{mode === 'idle' ? '준비 완료' :
-        mode === 'paused' ? '일시정지' : step.rest ? '휴식 중' : '운동 중'}</span></div>
-    <div className="workout-body"><SessionTimer exercise={exercise} index={shownIndex} steps={routine.exercises.length}
+        mode === 'paused' ? '일시정지' : step.rest ? '휴식 중' : '운동 중'}{sets > 1 && mode !== 'idle' ? ` · ${setNo}/${sets}세트` : ''}</span></div>
+    <div className="workout-body"><SessionTimer exercise={exercise} index={shownIndex % perSet} steps={perSet}
       rest={step.rest} remaining={step.remaining} count={count} visualOnly={visualOnly}
       phaseDuration={step.rest ? routine.exercises[step.index].rest : exerciseSeconds(exercise)}/>
     <div className="stage-frame">
@@ -88,7 +91,11 @@ export function WorkoutPanel({routine, mode, elapsed, runId, readElapsed, volume
         {active ? '일시정지' : mode === 'paused' ? '운동 재개' : '운동 시작'}</button>
       <button className="reset-button" title={mode === 'idle' ? '루틴 설정' : '운동 초기화'}
         aria-label={mode === 'idle' ? '선택한 루틴 설정' : '운동 초기화'} onClick={mode === 'idle' ? onSettings : onReset}>
-        <Icon name={mode === 'idle' ? 'settings' : 'reset'} size={17}/></button></div>
+        <Icon name={mode === 'idle' ? 'settings' : 'reset'} size={17}/></button>
+      {mode === 'idle' && <div className="set-stepper" role="group" aria-label="세트 수">
+        <button type="button" aria-label="세트 줄이기" disabled={sets <= 1} onClick={() => onSets(sets - 1)}>−</button>
+        <b>{sets}<small>세트</small></b>
+        <button type="button" aria-label="세트 늘리기" disabled={sets >= MAX_SETS} onClick={() => onSets(sets + 1)}>+</button></div>}</div>
       <div className="sound-controls"><button className={!voice ? 'off' : ''} aria-pressed={voice}
         title={`음성 안내 ${voice ? '끄기' : '켜기'}`} onClick={() => { unlockAudio(); stopSpeech(); setVoice(!voice) }}>
         <Icon name={voice ? 'volume' : 'mute'} size={16}/><span>음성 안내</span><i/></button>

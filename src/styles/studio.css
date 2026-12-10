@@ -94,3 +94,10 @@
 .sequence-summary>i{width:1px;height:9px;background:var(--color-border-strong)}
 .sequence-summary b{font-weight:600}
 .sequence-summary small{border-radius:4px;font-size:9px;padding:1px 5px;background:var(--color-surface-2);line-height:1.5}
+
+.set-stepper{display:inline-flex;align-items:center;height:40px;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface);margin-left:2px}
+.set-stepper button{width:32px;height:100%;font-size:17px;color:var(--color-muted);border-radius:8px}
+.set-stepper button:hover:not(:disabled){color:var(--color-accent);background:var(--tint-2)}
+.set-stepper button:disabled{opacity:.35}
+.set-stepper b{min-width:38px;text-align:center;font-size:14px;font-weight:700;color:var(--color-text)}
+.set-stepper small{font-size:10px;font-weight:600;margin-left:1px;color:var(--color-muted)}
