@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Routine } from '../lib/types'
 import { durationText, lengthOf } from '../lib/types'
-import { exerciseSeconds, motionRate, rateSummary } from '../lib/tempo'
+import { workSeconds, motionRate, rateSummary } from '../lib/tempo'
 import { instructions, isHold, mediaPath, targetText } from '../lib/movements'
 import { ExerciseStage } from './ExerciseStage'
 import { Dialog } from './Dialog'
@@ -21,7 +21,7 @@ export function Sequence({routine, index, onDetails}: {routine: Routine; index: 
             <span className="shot-play"><Icon name="play" size={9}/></span>
           </div>
           <div className="shot-description"><strong title={e.name}>{e.name}</strong>
-            <small>{isHold(e) ? targetText(e) : `${durationText(exerciseSeconds(e))} · ${targetText(e)}`}</small></div>
+            <small>{isHold(e) ? targetText(e) : `${durationText(workSeconds(e))} · ${targetText(e)}`}</small></div>
         </button>
       </li>)}</ol></div>
     <div className="sequence-summary"><span><Icon name="layers" size={13}/>총 {routine.exercises.length}개 동작</span>
@@ -30,7 +30,7 @@ export function Sequence({routine, index, onDetails}: {routine: Routine; index: 
     {example && <Dialog wide title={`${example.name} · 영상 미리보기`} onClose={() => setPeek(null)}>
       <ExerciseStage kind={example.animation} index={peek!} name={example.name} playback="preview" rate={motionRate(example)}/>
       <p className="motion-instruction"><Icon name="activity" size={15}/>{instructions[example.animation]}</p>
-      <p className="motion-peek-meta">목표 {targetText(example)} · {durationText(exerciseSeconds(example))} · {rateSummary(example)}</p>
+      <p className="motion-peek-meta">목표 {targetText(example)} · {durationText(workSeconds(example))} · {rateSummary(example)}</p>
     </Dialog>}
   </section>
 }

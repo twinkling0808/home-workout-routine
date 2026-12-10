@@ -1,7 +1,7 @@
 import { Icon } from './Icon'
 import { targetText } from '../lib/movements'
 import { durationText } from '../lib/types'
-import { exerciseSeconds, rateSummary } from '../lib/tempo'
+import { workSeconds, rateSummary } from '../lib/tempo'
 import type { WorkoutRecord } from '../lib/types'
 export function Completion({record,status,onRetry,onHistory,onReturn}:{
   record:Omit<WorkoutRecord,'id'>;status:string;onRetry:()=>void;onHistory:()=>void;onReturn:()=>void
@@ -12,7 +12,7 @@ export function Completion({record,status,onRetry,onHistory,onReturn}:{
     <div className="finish-stats"><div><span>완료한 동작</span><strong>{record.routine.exercises.length}<small>개</small></strong></div>
       <div><span>총 소요 시간</span><strong>{durationText(record.elapsed)}</strong></div></div>
     <ol className="detail-list">{record.routine.exercises.map((e,i)=><li key={i}><span><Icon name="check" size={15}/></span>
-      <strong>{e.name}</strong><small>설정 {targetText(e)} · {durationText(exerciseSeconds(e))}
+      <strong>{e.name}</strong><small>설정 {targetText(e)} · {durationText(workSeconds(e))}
         <br/>{rateSummary(e)}</small></li>)}</ol>
     <div className={`save-state ${status==='error'?'error':''}`} role="status">
       <Icon name={status==='saved'?'check':'history'} size={16}/>

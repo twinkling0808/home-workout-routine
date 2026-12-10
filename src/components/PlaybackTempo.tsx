@@ -1,6 +1,6 @@
 import type { Exercise } from '../lib/types'
 import { durationText } from '../lib/types'
-import { exerciseSeconds, motionRate, type Speed } from '../lib/tempo'
+import { workSeconds, motionRate, type Speed } from '../lib/tempo'
 import { isHold } from '../lib/movements'
 import { Icon } from './Icon'
 import '../styles/playback-tempo.css'
@@ -18,7 +18,7 @@ export function PlaybackTempo({ exercise, voiceRate, rest, onEdit }: Props) {
     <div className="tempo-heading">
       <span className="tempo-symbol" aria-hidden="true"><Icon name="metronome" size={22}/></span>
       <div><h3>동작별 템포</h3>
-        <small>{rest ? '다음 동작' : '운동 시간'} · {durationText(exerciseSeconds(exercise))}</small>
+        <small>{rest ? '다음 동작' : '운동 시간'} · {durationText(workSeconds(exercise))}</small>
       </div>
     </div>
     <dl className="tempo-values">

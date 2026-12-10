@@ -1,6 +1,7 @@
 import type { Exercise } from '../lib/types'
 import { clock, displaySeconds } from '../lib/types'
 import { isHold } from '../lib/movements'
+import { HOLD_LEAD } from '../lib/tempo'
 import { Icon } from './Icon'
 
 type Props = {
@@ -19,9 +20,13 @@ const graduations = Array.from({length: 45}, (_, i) => {
 }).join(' ')
 export function SessionTimer({exercise, index, steps, rest, remaining, phaseDuration, count, visualOnly}: Props) {
   const held = isHold(exercise)
-  const [minutes, seconds] = clock(remaining).split(':')
-  const left = Math.min(1, Math.max(0, remaining / Math.max(.001, phaseDuration)))
-  const label = rest ? '남은 휴식 시간' : '남은 시간'
+  // A held pose starts with a short spoken lead-in; the clock stays on the full hold time until it ends.
+  const lead = held && !rest ? HOLD_LEAD : 0
+  const preparing = lead > 0 && remaining > phaseDuration - lead
+  const shown = lead ? Math.min(remaining, phaseDuration - lead) : remaining
+  const [minutes, seconds] = clock(shown).split(':')
+  const left = Math.min(1, Math.max(0, shown / Math.max(.001, phaseDuration - lead)))
+  const label = rest ? '남은 휴식 시간' : preparing ? '자세 준비' : '남은 시간'
   return <div className="timer-block" data-rest={rest || undefined}>
     <div className="movement-label"><span>{rest ? '다음 동작' : '현재 동작'}</span>
       <b>{String(index + 1).padStart(2, '0')} <i>/ {String(steps).padStart(2, '0')}</i></b></div>
@@ -35,7 +40,7 @@ export function SessionTimer({exercise, index, steps, rest, remaining, phaseDura
       </svg>
       <div className="time-label"><Icon name="timer" size={15}/>{label}</div>
       <div className={`timer-digits${minutes.length > 2 ? ' extended' : ''}`} role="timer"
-        aria-label={`${label} ${displaySeconds(remaining)}초`}>{minutes}<span>:</span>{seconds}</div>
+        aria-label={`${label} ${displaySeconds(shown)}초`}>{minutes}<span>:</span>{seconds}</div>
     </div>
     {!rest && !held ? <div className="coach-readout" aria-label={`횟수 가이드 ${count}, 목표 ${exercise.reps}회`}>
       <div><span className="coach-label"><Icon name="repeat" size={15}/>횟수 가이드</span>

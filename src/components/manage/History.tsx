@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { WorkoutRecord } from '../../lib/types'
 import { durationText } from '../../lib/types'
-import { exerciseSeconds, rateSummary } from '../../lib/tempo'
+import { workSeconds, rateSummary } from '../../lib/tempo'
 import { store } from '../../lib/store'
 import { Icon } from '../Icon'
 import { Thumbnail } from '../ExerciseStage'
@@ -60,7 +60,7 @@ export function History({onBack}:{onBack:()=>void}) {
             <i><Icon name={open===r.id?'up':'down'} size={18}/></i></button>
           {open===r.id&&<div className="record-details"><p>완료 당시의 설정 · 실제 수행 횟수가 아닌 설정 횟수예요.</p>
             <ol className="detail-list">{r.routine.exercises.map((e,i)=><li key={i}><span>{String(i+1).padStart(2,'0')}</span>
-              <strong>{e.name}</strong><small>설정 {targetText(e)} · 운동 {durationText(exerciseSeconds(e))}
+              <strong>{e.name}</strong><small>설정 {targetText(e)} · 운동 {durationText(workSeconds(e))}
               {i<r.routine.exercises.length-1&&e.rest>0?` · 휴식 ${e.rest}초`:''}
               <br/>{rateSummary(e)}</small></li>)}</ol></div>}
         </article>)}</div>}

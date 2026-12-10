@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { Exercise } from '../../lib/types'
 import { durationText } from '../../lib/types'
-import { cueRate, exerciseSeconds, SPEEDS, type Speed } from '../../lib/tempo'
+import { cueRate, workSeconds, SPEEDS, type Speed } from '../../lib/tempo'
 import { isHold } from '../../lib/movements'
 import { previewCounts, stopSpeech } from '../../lib/sound'
 import { Icon } from '../Icon'
@@ -31,7 +31,7 @@ export function ExerciseTempo({ exercise, onChange }: { exercise: Exercise; onCh
   const valid = Number.isFinite(exercise.duration) && exercise.duration > 0
   return <section className="edit-tempo" aria-label="동작별 템포 설정">
     <div className="edit-tempo-title"><h4><Icon name="metronome" size={16}/>동작별 템포</h4>
-      <span aria-live="polite">{held ? '유지 시간' : '예상 운동 시간'} <b>{valid ? durationText(exerciseSeconds(exercise)) : '—'}</b></span>
+      <span aria-live="polite">{held ? '유지 시간' : '예상 운동 시간'} <b>{valid ? durationText(workSeconds(exercise)) : '—'}</b></span>
     </div>
     <div className="edit-tempo-grid">
       {held && <div className="edit-hold-time"><strong>자세 유지</strong>
