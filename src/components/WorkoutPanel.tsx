@@ -11,6 +11,7 @@ import { useWorkoutCoach } from '../lib/useWorkoutCoach'
 import { useWakeLock } from '../lib/useWakeLock'
 import { TrackPicker, type TrackSelection } from './TrackPicker'
 import { ensureTrackReady } from '../lib/localTracks'
+import { CoachVoiceToggle } from './CoachVoiceToggle'
 import { instructions, isHold, automaticCue } from '../lib/movements'
 import { ExerciseStage } from './ExerciseStage'
 import { Dialog } from './Dialog'
@@ -123,6 +124,7 @@ export function WorkoutPanel({routine, sets, onSets, mode, elapsed, runId, readE
       <input id="bg-volume" className="volume-range" type="range" min="0" max="100" value={Math.round(volume * 100)}
         onChange={e => setVolume(Number(e.target.value) / 100)}/>
       <p className="dialog-subtitle">구령이 나오는 동안에는 음악이 자동으로 작아져요.</p>
+      <CoachVoiceToggle/>
       <span className="sound-test-label">구령 미리 듣기 <small>한국어 AI 코치 음성</small></span>
       <div className="sound-test-buttons"><button type="button" className="secondary-button" onClick={listen}>
         <Icon name="volume" size={15}/>{step.rest ? '휴식 안내' : '동작 안내'}</button>

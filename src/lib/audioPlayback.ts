@@ -1,5 +1,6 @@
 import { audioUrl } from './audioAssets'
 import { isMusicId } from './tracks'
+import { onCoachVoiceChange } from './coachVoice'
 type Playback = { stop: () => number }
 export type ClipWindow = { remaining: () => number; startWithin: () => number }
 type ClipOptions = {
@@ -12,6 +13,8 @@ let musicGain: GainNode | undefined
 let musicElement: HTMLAudioElement | undefined
 const decoded = new Map<string, Promise<AudioBuffer>>()
 const isRunning = (ctx: AudioContext) => ctx.state === 'running'
+// Recorded cues are cached per voice; a new voice must not reuse the old decoded clips.
+onCoachVoiceChange(() => { for (const key of decoded.keys()) if (!isMusicId(key)) decoded.delete(key) })
 export function unlockPlayback() {
   try {
     const AudioEngine = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext

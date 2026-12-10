@@ -92,3 +92,10 @@
 
 ## 관련 저장소
 - `twinkling0808/mainhub`: 허브 사이트 (아이콘·PWA 설정 완료)
+
+## 코치 음성 (여성/남성)
+- 구령은 Supertonic 2 (스타일 F1 여성, M1 남성)로 미리 만든 짧은 조각을 이어 재생한다: `name-<동작>` + `rep-<N>`(3~30, 40, 50회) 또는 `hold-<초>`(10·15·20·25·30·40·45·50·60초), 휴식은 `rest-<동작>`.
+- 숫자 세기는 `count-1..10`만 있고 11 이후는 반복(`spokenNumber`).
+- 조각에 없는 횟수나 직접 고친 구령 문구는 기기 음성(TTS)으로 읽는다.
+- 선택은 이 기기에만 저장(`coach-voice-v1`, 기본 여성). 설정 > 일반, 소리 창에서 바꾼다.
+- 다시 만들기: `python3 -I tools/voice/render.py <supertonic-2 스냅샷 경로> [--voice f m] [--only 키…]` → `public/media/coach/f|m/`.

@@ -11,6 +11,7 @@ import { ExerciseEditor, newExercise } from './ExerciseEditor'
 import { Backup } from './Backup'
 import { Lock } from './Lock'
 import { MusicSettings } from './MusicSettings'
+import { CoachVoiceToggle } from '../CoachVoiceToggle'
 import type { TrackSelection } from '../TrackPicker'
 import './manage.css'
 const blank=():Routine=>({id:-1,name:'',category:'전신',exercises:[newExercise()]})
@@ -107,7 +108,7 @@ export function Settings({routines,onChange,onBack,initialId,trackSelection}:{
       <button key={id} type="button" role="tab" aria-selected={id===tab} className={id===tab?'active':''}
         onClick={()=>openTab(id)}>{label}</button>)}</div>
     {tab==='music'&&<MusicSettings selection={trackSelection}/>}
-    {tab==='general'&&<><Lock/><Backup/>
+    {tab==='general'&&<><section className="general-voice glass"><CoachVoiceToggle/></section><Lock/><Backup/>
       <p className="app-version">데일리 무브셋 v{__APP_VERSION__} · {__BUILD_DATE__}{__BUILD_COMMIT__&&` · ${__BUILD_COMMIT__}`}</p></>}
     {tab==='routine'&&<div className="studio-layout"><aside className="routine-library glass"><div className="library-heading">
       <span className="label-icon"><Icon name="layers" size={18}/></span><h2>내 루틴</h2>

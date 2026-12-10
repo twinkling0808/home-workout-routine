@@ -156,23 +156,26 @@ export function speak(text: string, volume = .85, options: CueOptions = {}) {
   unlockAudio() // Also unlocks when invoked directly by the settings preview button.
   const rate = cuePlaybackRate(options.rate)
   const generation = cueGeneration
-  const { clip, customized } = resolveCue(text, options)
-  const genericClip = clip === 'rest' || clip.startsWith('rest-') ? 'rest' : 'start'
+  const { clips, customized } = resolveCue(text, options)
+  const genericClip = clips[0] === 'rest' || clips[0].startsWith('rest-') ? 'rest' : 'start'
   const current = () => generation === cueGeneration
   const done = () => { if (current()) stopSpeech() }
-  const play = (id: string, isFallback = false) => {
+  clips.forEach(warmClip)
+  // A cue can be several short recordings (movement name, then count); they play back to back.
+  const play = (id: string, isFallback = false, rest: string[] = []) => {
     if (!current()) return
     speech = playClip(id, {
       volume: () => gain(volume), rate,
       onStart: () => { if (current() && volume > 0) setDucked(true) },
       onPause: () => { if (current()) setDucked(false) },
-      onEnd: done,
+      onEnd: () => { if (rest.length && current()) play(rest[0], isFallback, rest.slice(1)); else done() },
       onError: error => {
         if (!current()) return
         setDucked(false)
         if (id !== genericClip && !blocked(error)) {
           report('동작별 구령을 재생하지 못했어요. 화면의 구령을 확인해 주세요.')
-          play(genericClip, true)
+          if (id === clips[0]) play(genericClip, true)
+          else done()
           return
         }
         report(blocked(error) ? '음성 재생이 차단됐어요. 음성 안내를 다시 켜거나 화면의 구령을 확인해 주세요.' :
@@ -181,13 +184,13 @@ export function speak(text: string, volume = .85, options: CueOptions = {}) {
       },
     })
   }
-  if (!customized) { play(clip); return }
+  if (!customized) { play(clips[0], false, clips.slice(1)); return }
   const fallback = () => {
     if (!current()) return
     cancelSynthesis()
     setDucked(false)
     report(TEXT_ONLY)
-    play(clip, true)
+    play(clips[0], true)
   }
   const synthesizer = window.speechSynthesis
   const voice = synthesizer?.getVoices().find(item => /^ko(?:[-_]|$)/i.test(item.lang))

@@ -10,7 +10,7 @@ export function koreanCount(n: number): string {
     return digit ? (digit === 1 && pos ? '' : sino[digit]) + (['', '십', '백', '천'][pos] ?? '') : ''
   }).reverse().join('')
 }
-export const COUNT_CLIPS = 99
+export const COUNT_CLIPS = 10
 // Voice counts 1-10 and starts over, so every spoken word is short and fits its time slot.
 export const spokenNumber = (n: number) => ((n - 1) % 10) + 1
 export function makeCountPlan(duration: number, reps: number, baseDuration = duration) {
