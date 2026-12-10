@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import type { WorkoutRecord } from '../../lib/types'
 import { durationText } from '../../lib/types'
 import { exerciseSeconds, rateSummary } from '../../lib/tempo'
-import { api } from '../../lib/api'
+import { store } from '../../lib/store'
 import { Icon } from '../Icon'
 import { Thumbnail } from '../ExerciseStage'
 import { targetText, coverKind } from '../../lib/movements'
@@ -19,9 +19,7 @@ export function History({onBack}:{onBack:()=>void}) {
   const load=useCallback(async()=>{
     setLoading(true);setError(false)
     try {
-      const res=await api('sessions')
-      if(!res.ok)throw new Error()
-      const result=await res.json()
+      const result=await store.sessions()
       if(!Array.isArray(result))throw new Error()
       setRecords(result)
     } catch {setError(true)} finally {setLoading(false)}

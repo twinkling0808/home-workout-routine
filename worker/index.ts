@@ -6,6 +6,8 @@
 interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  // Secret that marks the owner's devices. Without it nobody can read or write server data.
+  OWNER_KEY?: string;
 }
 
 const TRACK_IDS = ['first-bounce', 'core-flow', 'final-lift'] as const;
@@ -450,11 +452,24 @@ async function listSessions(db: D1Database, date: string | null): Promise<Respon
 
 // ---------- routing ----------
 
-async function handleApi(request: Request, url: URL, db: D1Database): Promise<Response> {
+async function isOwner(request: Request, env: Env): Promise<boolean> {
+  const given = request.headers.get('x-owner-key');
+  if (!env.OWNER_KEY || !given) return false;
+  const digest = (value: string) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  const [a, b] = await Promise.all([digest(given), digest(env.OWNER_KEY)]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
+async function handleApi(request: Request, url: URL, db: D1Database, owner: boolean): Promise<Response> {
   const { pathname } = url;
   const method = request.method;
 
   if (pathname === '/api/health' && method === 'GET') return json({ ok: true });
+  // Public: the starter routines every visitor begins with. Nothing here comes from the database.
+  if (pathname === '/api/defaults' && method === 'GET') return json([MOTION_ROUTINE, ...EXAMPLES]);
+  // Everything below reads or changes the owner's data.
+  if (!owner) return json({ detail: '이 기기는 권한이 없어요.' }, 403);
+  if (pathname === '/api/owner' && method === 'GET') return json({ ok: true });
   if (pathname === '/api/settings/soundtrack') {
     if (method === 'GET') return getSoundtrack(db);
     if (method === 'PUT') return saveSoundtrack(db, request);
@@ -484,8 +499,9 @@ export default {
       return env.ASSETS.fetch(request);
     }
     try {
-      await ensureDatabase(env.DB);
-      return await handleApi(request, url, env.DB);
+      const owner = await isOwner(request, env);
+      if (owner) await ensureDatabase(env.DB);
+      return await handleApi(request, url, env.DB, owner);
     } catch (error) {
       if (error instanceof ApiError) {
         return json({ detail: error.message }, error.status);

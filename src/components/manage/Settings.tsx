@@ -3,11 +3,12 @@ import type { FormEvent } from 'react'
 import { Icon } from '../Icon'
 import { Dialog } from '../Dialog'
 import { Thumbnail } from '../ExerciseStage'
-import { api } from '../../lib/api'
+import { store } from '../../lib/store'
 import { durationText, lengthOf, type Routine } from '../../lib/types'
 import { stopSpeech } from '../../lib/sound'
 import { automaticCue, coverKind } from '../../lib/movements'
 import { ExerciseEditor, newExercise } from './ExerciseEditor'
+import { Backup } from './Backup'
 import './manage.css'
 const blank=():Routine=>({id:-1,name:'',category:'전신',exercises:[newExercise()]})
 const copy=(r:Routine):Routine=>({...r,exercises:r.exercises.map(e=>({...e}))})
@@ -34,8 +35,7 @@ export function Settings({routines,onChange,onBack,initialId}:{
   const remove=async()=>{
     setCheck(null);setBusy(true)
     try {
-      const res=await api(`routines/${draft.id}`,{method:'DELETE'})
-      if(!res.ok)throw new Error()
+      await store.deleteRoutine(draft.id)
       await onChange()
       pick(routines.find(r=>r.id!==draft.id)??blank())
       setFailed(false);setFeedback('루틴을 삭제했어요. 이전 운동 기록은 유지돼요.')
@@ -54,10 +54,7 @@ export function Settings({routines,onChange,onBack,initialId}:{
     const data={...draft,name:draft.name.trim(),exercises:draft.exercises.map(e=>({...e,name:e.name.trim(),
       cue:e.cue.trim()||automaticCue({...e,name:e.name.trim()})}))}
     try {
-      const res=await api(fresh?'routines':`routines/${draft.id}`,{method:fresh?'POST':'PUT',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
-      if(!res.ok)throw new Error()
-      const result:Routine=await res.json()
+      const result=await store.saveRoutine(data)
       await onChange()
       pick(result);setFailed(false);setFeedback('루틴이 저장되었어요. 스튜디오에서 시작할 수 있어요.')
     } catch {setFeedback('저장하지 못했어요. 입력한 내용은 유지되니 다시 시도해 주세요.')}
@@ -109,6 +106,7 @@ export function Settings({routines,onChange,onBack,initialId}:{
         <button className="secondary-button" onClick={()=>setCheck(null)}>취소</button>
         <button className="primary-button" onClick={()=>check==='delete'?void remove():target&&pick(target)}>
           {check==='delete'?'삭제하기':'변경 사항 닫기'}</button></div></Dialog>}
+    <Backup/>
     <p className="app-version">데일리 무브셋 v{__APP_VERSION__} · {__BUILD_DATE__}{__BUILD_COMMIT__&&` · ${__BUILD_COMMIT__}`}</p>
   </>
 }

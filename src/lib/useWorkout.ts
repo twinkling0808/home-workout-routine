@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { api } from './api'
+import { store } from './store'
 import { localTimestamp } from './date'
 import { exerciseSeconds } from './tempo'
 import { lengthOf } from './types'
@@ -48,9 +48,7 @@ export function useWorkout() {
   const save=useCallback(async(record:Pending)=>{
     setSaveState('saving')
     try {
-      const response=await api('sessions',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(record)})
-      if(!response.ok)throw new Error()
+      await store.saveSession(record)
       if(id.current===record.run_id)setSaveState('saved')
     } catch { if(id.current===record.run_id)setSaveState('error') }
   },[])

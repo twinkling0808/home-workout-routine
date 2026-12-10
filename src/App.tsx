@@ -1,5 +1,5 @@
 import { useCallback, useState, useEffect } from 'react'
-import { api } from './lib/api'
+import { store } from './lib/store'
 import type { Page, Routine } from './lib/types'
 import { useWorkout, currentStep } from './lib/useWorkout'
 import { unlockAudio } from './lib/sound'
@@ -43,9 +43,7 @@ export default function App() {
   const load=useCallback(async()=>{
     setError(false)
     try {
-      const response=await api('routines')
-      if(!response.ok)throw new Error()
-      const result=await response.json()
+      const result=await store.routines()
       if(!Array.isArray(result))throw new Error()
       setRoutines(result)
     } catch {setError(true)} finally {setLoading(false)}
