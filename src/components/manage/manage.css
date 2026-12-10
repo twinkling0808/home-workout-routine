@@ -72,3 +72,11 @@
 .backup-box>div{display:flex;gap:6px}
 .backup-box .secondary-button{padding:6px 11px;font-size:12px;min-height:32px}
 .backup-box p{flex-basis:100%;text-align:center;margin:0}
+
+.restore-defaults{display:block;width:100%;text-align:center;margin:10px auto 0;font-size:12px;color:var(--color-muted)}
+.lock-box{margin:22px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;font-size:12px;color:var(--color-muted)}
+.lock-box>span{display:inline-flex;align-items:center;gap:6px}
+.lock-box>div,.lock-box form{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.lock-box .secondary-button,.lock-box .primary-button{padding:6px 11px;font-size:12px;min-height:32px}
+.lock-box input{min-height:32px;padding:4px 10px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-text);font-size:12px;width:190px}
+.lock-box p{flex-basis:100%;text-align:center;margin:0}

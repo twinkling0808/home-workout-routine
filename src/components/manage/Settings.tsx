@@ -9,6 +9,7 @@ import { stopSpeech } from '../../lib/sound'
 import { automaticCue, coverKind } from '../../lib/movements'
 import { ExerciseEditor, newExercise } from './ExerciseEditor'
 import { Backup } from './Backup'
+import { Lock } from './Lock'
 import './manage.css'
 const blank=():Routine=>({id:-1,name:'',category:'전신',exercises:[newExercise()]})
 const copy=(r:Routine):Routine=>({...r,exercises:r.exercises.map(e=>({...e}))})
@@ -40,6 +41,16 @@ export function Settings({routines,onChange,onBack,initialId}:{
       pick(routines.find(r=>r.id!==draft.id)??blank())
       setFailed(false);setFeedback('루틴을 삭제했어요. 이전 운동 기록은 유지돼요.')
     } catch {setFailed(true);setFeedback('삭제하지 못했어요. 연결 상태를 확인해 주세요.')}
+    finally {setBusy(false)}
+  }
+  const restore=async()=>{
+    if(busy)return
+    setBusy(true)
+    try {
+      const n=await store.restoreDefaults()
+      await onChange()
+      setFailed(false);setFeedback(n?`기본 루틴 ${n}개를 되돌렸어요.`:'되돌릴 기본 루틴이 없어요.')
+    } catch {setFailed(true);setFeedback('기본 루틴을 불러오지 못했어요. 연결 상태를 확인해 주세요.')}
     finally {setBusy(false)}
   }
   const save=async(e:FormEvent)=>{
@@ -76,6 +87,7 @@ export function Settings({routines,onChange,onBack,initialId}:{
         <span className="routine-card-info"><strong>{r.name}</strong><span className="routine-meta">
           동작 {r.exercises.length}개 · {durationText(lengthOf(r))}</span></span></button>)}</div>
       <button className="add-routine" disabled={busy} onClick={()=>choose(blank())}><Icon name="plus" size={15}/>새 루틴 만들기</button>
+      <button className="text-button restore-defaults" disabled={busy} onClick={()=>void restore()}>기본 루틴 되돌리기</button>
     </aside><form className="editor-panel glass" onSubmit={save} onInvalid={e=>{
       const field=e.target as HTMLInputElement
       const label=field.closest('label')?.textContent?.trim()??'입력값'
@@ -106,6 +118,7 @@ export function Settings({routines,onChange,onBack,initialId}:{
         <button className="secondary-button" onClick={()=>setCheck(null)}>취소</button>
         <button className="primary-button" onClick={()=>check==='delete'?void remove():target&&pick(target)}>
           {check==='delete'?'삭제하기':'변경 사항 닫기'}</button></div></Dialog>}
+    <Lock/>
     <Backup/>
     <p className="app-version">데일리 무브셋 v{__APP_VERSION__} · {__BUILD_DATE__}{__BUILD_COMMIT__&&` · ${__BUILD_COMMIT__}`}</p>
   </>

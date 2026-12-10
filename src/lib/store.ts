@@ -80,6 +80,15 @@ export const store = {
     return data.track_id
   },
 
+  // Brings back starter routines that are missing by name; routines the user made are never touched.
+  restoreDefaults: async (): Promise<number> => {
+    const defaults = await ok<Omit<Routine, 'id'>[]>(await api('defaults'))
+    const have = new Set((await store.routines()).map(r => r.name))
+    const missing = defaults.filter(d => !have.has(d.name))
+    for (const routine of missing) await store.saveRoutine({ ...routine, id: -1 })
+    return missing.length
+  },
+
   // Backup file for visitors: everything this device holds.
   exportBackup: async (): Promise<Backup> =>
     ({ app: 'daily-moveset', version: 1, routines: await guestRoutines(), sessions: await store.sessions() }),

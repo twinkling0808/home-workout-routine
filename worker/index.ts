@@ -6,8 +6,6 @@
 interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
-  // Secret that marks the owner's devices. Without it nobody can read or write server data.
-  OWNER_KEY?: string;
 }
 
 const TRACK_IDS = ['first-bounce', 'core-flow', 'final-lift'] as const;
@@ -309,6 +307,11 @@ async function initDatabase(db: D1Database): Promise<void> {
     db.prepare('CREATE INDEX IF NOT EXISTS sessions_by_date ON sessions (completed_date, completed_utc, id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS sessions_by_time ON sessions (completed_utc, id)'),
     db.prepare('CREATE TABLE IF NOT EXISTS routine_app_metadata (key TEXT PRIMARY KEY)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS app_lock (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      salt TEXT NOT NULL,
+      hash TEXT NOT NULL
+    )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS soundtrack_settings (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       track_id TEXT NOT NULL
@@ -452,23 +455,66 @@ async function listSessions(db: D1Database, date: string | null): Promise<Respon
 
 // ---------- routing ----------
 
-async function isOwner(request: Request, env: Env): Promise<boolean> {
-  const given = request.headers.get('x-owner-key');
-  if (!env.OWNER_KEY || !given) return false;
-  const digest = (value: string) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  const [a, b] = await Promise.all([digest(given), digest(env.OWNER_KEY)]);
-  return crypto.subtle.timingSafeEqual(a, b);
+// ---------- owner lock ----------
+// Until the owner sets a password every device reads and writes the server data (open mode).
+// Once locked, only requests carrying the password count as the owner's.
+
+interface Access { locked: boolean; owner: boolean }
+
+const hex = (buffer: ArrayBuffer) => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('');
+const sha256 = (text: string) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+const lockHash = async (salt: string, password: string) => hex(await sha256(`${salt}:${password}`));
+
+async function readAccess(request: Request, db: D1Database): Promise<Access> {
+  const row = await db.prepare('SELECT salt, hash FROM app_lock WHERE id = 1').first<{ salt: string; hash: string }>();
+  if (!row) return { locked: false, owner: true };
+  let given = request.headers.get('x-owner-key') ?? '';
+  try { given = decodeURIComponent(given); } catch { /* use as sent */ }
+  if (!given) return { locked: true, owner: false };
+  const [a, b] = await Promise.all([sha256(await lockHash(row.salt, given)), sha256(row.hash)]);
+  return { locked: true, owner: crypto.subtle.timingSafeEqual(a, b) };
 }
 
-async function handleApi(request: Request, url: URL, db: D1Database, owner: boolean): Promise<Response> {
+async function setLock(db: D1Database, request: Request, access: Access): Promise<Response> {
+  if (access.locked && !access.owner) throw new ApiError(403, '이 기기는 권한이 없어요.');
+  const body = await readBody(request);
+  const password = isObject(body) && typeof body.password === 'string' ? body.password : '';
+  if (password.length < 8 || password.length > 128) invalid('비밀번호는 8~128자로 입력해 주세요.');
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+  const hash = await lockHash(salt, password);
+  if (access.locked) {
+    await db.prepare('UPDATE app_lock SET salt = ?, hash = ? WHERE id = 1').bind(salt, hash).run();
+  } else {
+    // Plain INSERT: if someone locked it a moment earlier, this fails instead of overwriting their lock.
+    try {
+      await db.prepare('INSERT INTO app_lock (id, salt, hash) VALUES (1, ?, ?)').bind(salt, hash).run();
+    } catch {
+      throw new ApiError(403, '이미 잠금이 설정되어 있어요.');
+    }
+  }
+  return json({ locked: true });
+}
+
+async function removeLock(db: D1Database, access: Access): Promise<Response> {
+  if (access.locked && !access.owner) throw new ApiError(403, '이 기기는 권한이 없어요.');
+  await db.prepare('DELETE FROM app_lock WHERE id = 1').run();
+  return json({ locked: false });
+}
+
+async function handleApi(request: Request, url: URL, db: D1Database, access: Access): Promise<Response> {
   const { pathname } = url;
   const method = request.method;
 
   if (pathname === '/api/health' && method === 'GET') return json({ ok: true });
   // Public: the starter routines every visitor begins with. Nothing here comes from the database.
   if (pathname === '/api/defaults' && method === 'GET') return json([MOTION_ROUTINE, ...EXAMPLES]);
+  if (pathname === '/api/lock') {
+    if (method === 'GET') return json(access);
+    if (method === 'POST') return setLock(db, request, access);
+    if (method === 'DELETE') return removeLock(db, access);
+  }
   // Everything below reads or changes the owner's data.
-  if (!owner) return json({ detail: '이 기기는 권한이 없어요.' }, 403);
+  if (!access.owner) return json({ detail: '이 기기는 권한이 없어요.' }, 403);
   if (pathname === '/api/owner' && method === 'GET') return json({ ok: true });
   if (pathname === '/api/settings/soundtrack') {
     if (method === 'GET') return getSoundtrack(db);
@@ -499,9 +545,10 @@ export default {
       return env.ASSETS.fetch(request);
     }
     try {
-      const owner = await isOwner(request, env);
-      if (owner) await ensureDatabase(env.DB);
-      return await handleApi(request, url, env.DB, owner);
+      const open = url.pathname === '/api/health' || url.pathname === '/api/defaults';
+      if (!open) await ensureDatabase(env.DB);
+      const access = open ? { locked: true, owner: false } : await readAccess(request, env.DB);
+      return await handleApi(request, url, env.DB, access);
     } catch (error) {
       if (error instanceof ApiError) {
         return json({ detail: error.message }, error.status);
