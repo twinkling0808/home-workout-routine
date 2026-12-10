@@ -25,6 +25,14 @@
 - 트라이셉스 킥백: 15회 35초 (약 2초/회). 기존 DB는 `kickback_pace_v1` 마커로 한 번만 자동 수정
 - 기록에 저장된 과거 스냅샷은 바뀌지 않음
 
+## 버전 표시
+- 루틴 설정 화면 맨 아래에 "데일리 무브셋 v버전 · 빌드 날짜 · 커밋" 표시
+- 버전은 `package.json`의 `version` 값 (현재 1.1.0), 올릴 때는 이 값만 수정
+- 빌드 날짜(한국 시간)와 커밋은 `vite.config.ts`에서 빌드 때 주입. 커밋은 Cloudflare 배포 때만 표시 (`WORKERS_CI_COMMIT_SHA`)
+
+## 서버 구조
+- 별도 서버 없음: Cloudflare Worker가 API를 처리하고 D1이 데이터를 저장 (요청 시에만 실행, 관리할 서버 없음)
+
 ## DB 초기화
 - 첫 API 호출 때 테이블 생성과 시드가 실행됨 (`initDatabase`), 시드 여부는 `routine_app_metadata` 키로 구분
 
