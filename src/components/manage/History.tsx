@@ -9,6 +9,18 @@ import { targetText, coverKind } from '../../lib/movements'
 function dayKey(d:Date) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
 }
+const DAYS=['월','화','수','목','금','토','일']
+// Consecutive days with a finished workout. A day not yet done today doesn't break a streak running through yesterday.
+function rhythm(records:WorkoutRecord[]) {
+  const done=new Set(records.map(r=>dayKey(new Date(r.completed_at))))
+  const now=new Date()
+  const back=(n:number)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-n);return d}
+  let streak=0
+  for(let i=done.has(dayKey(back(0)))?0:1;done.has(dayKey(back(i)));i++)streak++
+  const sinceMonday=(now.getDay()+6)%7
+  const week=DAYS.map((label,i)=>{const d=back(sinceMonday-i);return {label,done:done.has(dayKey(d)),today:i===sinceMonday,future:i>sinceMonday}})
+  return {streak,week}
+}
 export function History({onBack}:{onBack:()=>void}) {
   const today=dayKey(new Date())
   const [date,setDate]=useState(today)
@@ -37,6 +49,7 @@ export function History({onBack}:{onBack:()=>void}) {
   const filtered=records.filter(r=>!date||dayKey(new Date(r.completed_at))===date)
   const total=filtered.reduce((n,r)=>n+r.elapsed,0)
   const count=filtered.reduce((n,r)=>n+r.routine.exercises.length,0)
+  const {streak,week}=rhythm(records)
   const label=date===today?'오늘':date?`${Number(date.slice(5,7))}월 ${Number(date.slice(-2))}일`:'전체'
   return <><div className="page-intro"><div><div className="studio-eyebrow"><i/>나의 운동 일지</div>
     <h1>운동 기록</h1><p>완료한 루틴과 동작을 살펴보고, 나의 운동 리듬을 확인하세요.</p></div>
@@ -50,6 +63,11 @@ export function History({onBack}:{onBack:()=>void}) {
       {loading?<div className="load-state" role="status"><span className="loading-ring"/>기록을 불러오고 있어요.</div>:
       error?<div className="load-state" role="alert"><h3>기록을 불러오지 못했어요.</h3>
         <button className="secondary-button" onClick={load}>다시 불러오기</button></div>:<>
+      <div className="rhythm"><div className="rhythm-streak"><Icon name="flag" size={15}/><strong>{streak}</strong><small>일 연속</small></div>
+        <ol className="rhythm-week" aria-label="이번 주 운동한 날">{week.map(d=><li key={d.label}
+          className={`${d.done?'done':''} ${d.today?'today':''} ${d.future?'future':''}`}
+          aria-label={`${d.label}요일 ${d.done?'운동함':'운동 안 함'}`}><span>{d.done?<Icon name="check" size={13}/>:null}</span>
+          <small>{d.label}</small></li>)}</ol></div>
       <div className="journal-stats">{[
         ['flag','완료한 루틴',`${filtered.length}`,'개'],['activity','완료한 동작',`${count}`,'개'],
         ['timer','총 소요 시간',durationText(total),''],

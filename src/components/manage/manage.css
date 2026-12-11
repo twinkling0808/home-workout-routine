@@ -98,3 +98,17 @@
 .record-delete .secondary-button,.record-delete .danger-button{min-height:34px;padding:4px 12px}
 .record-delete .danger-button{border-radius:9px;background:#c0392b;color:#fff;font-size:13px;font-weight:650}
 .record-delete small{color:#c0392b;flex-basis:100%;text-align:right}
+
+.rhythm{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;margin-bottom:12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface)}
+.rhythm-streak{display:flex;align-items:baseline;gap:6px;color:var(--color-accent)}
+.rhythm-streak svg{align-self:center}
+.rhythm-streak strong{font-size:28px;line-height:1;letter-spacing:-1px}
+.rhythm-streak small{font-size:12px;font-weight:650;color:var(--color-muted)}
+.rhythm-week{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+.rhythm-week li{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rhythm-week li>span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--color-border-strong);color:#fff}
+.rhythm-week li.done>span{background:var(--color-accent);border-color:var(--color-accent)}
+.rhythm-week li.today>span{box-shadow:0 0 0 3px var(--tint-2);border-color:var(--color-accent)}
+.rhythm-week li.future>span{border-style:dashed;opacity:.5}
+.rhythm-week small{font-size:11px;color:var(--color-muted);font-weight:600}
+@media(max-width:480px){.rhythm{padding:12px;gap:10px}.rhythm-week{gap:5px}.rhythm-week li>span{width:23px;height:23px}.rhythm-streak strong{font-size:24px}}
