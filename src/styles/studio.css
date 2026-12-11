@@ -101,3 +101,15 @@
 .set-stepper button:disabled{opacity:.35}
 .set-stepper b{min-width:38px;text-align:center;font-size:14px;font-weight:700;color:var(--color-text)}
 .set-stepper small{font-size:10px;font-weight:600;margin-left:1px;color:var(--color-muted)}
+
+/* 소리 컨트롤: 아이콘만 두고, 곡·음량은 음악 옆 화살표에서 연다 */
+.sound-controls.sound-compact{gap:6px;margin-left:auto}
+.sound-compact button{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;gap:0;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-accent)}
+.sound-compact button.off{color:var(--color-muted);background:transparent}
+.sound-compact button:hover{border-color:var(--color-accent)}
+.sound-compact button>i{display:none}
+.sound-split{display:inline-flex}
+.sound-split>button:first-child{border-radius:10px 0 0 10px;border-right:0}
+.sound-split>button.sound-more{width:24px;border-radius:0 10px 10px 0;color:var(--color-muted);display:flex!important}
+.sound-controls.sound-compact>button{display:inline-flex!important;width:42px;height:42px;min-width:0;min-height:0;padding:0;border:1px solid var(--color-border);border-radius:10px}
+.sound-controls.sound-compact>button.off{color:var(--color-muted)}

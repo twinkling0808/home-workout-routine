@@ -97,20 +97,21 @@ export function WorkoutPanel({routine, sets, onSets, mode, elapsed, runId, readE
     <div className="player-controls"><div className="play-controls">
       <button className="primary-button play-button" onClick={onPlay}><Icon name={active ? 'pause' : 'play'} size={16}/>
         {active ? '일시정지' : mode === 'paused' ? '운동 재개' : '운동 시작'}</button>
-      <button className="reset-button" title={mode === 'idle' ? '설정' : '운동 초기화'}
-        aria-label={mode === 'idle' ? '선택한 루틴 설정' : '운동 초기화'} onClick={mode === 'idle' ? onSettings : onReset}>
-        <Icon name={mode === 'idle' ? 'settings' : 'reset'} size={17}/></button>
+      {mode !== 'idle' && <button className="reset-button" title="운동 초기화" aria-label="운동 초기화" onClick={onReset}>
+        <Icon name="reset" size={17}/></button>}
       {mode === 'idle' && <div className="set-stepper" role="group" aria-label="세트 수">
         <button type="button" aria-label="세트 줄이기" disabled={sets <= 1} onClick={() => onSets(sets - 1)}>−</button>
         <b>{sets}<small>세트</small></b>
         <button type="button" aria-label="세트 늘리기" disabled={sets >= MAX_SETS} onClick={() => onSets(sets + 1)}>+</button></div>}</div>
-      <div className="sound-controls"><button className={!voice ? 'off' : ''} aria-pressed={voice}
-        title={`음성 안내 ${voice ? '끄기' : '켜기'}`} onClick={() => { unlockAudio(); stopSpeech(); setVoice(!voice) }}>
-        <Icon name={voice ? 'volume' : 'mute'} size={16}/><span>음성 안내</span><i/></button>
-      <button className={!music ? 'off' : ''} aria-pressed={music} title={`배경음악 ${music ? '끄기' : '켜기'}`}
-        onClick={() => { unlockAudio(); setMusic(!music) }}><Icon name="music" size={16}/><span>배경음악</span><i/></button>
-      <button className="volume-adjust" title="사운드 설정" aria-label="사운드 설정" onClick={() => setVolumeOpen(true)}>
-        <Icon name="settings" size={15}/><span>곡 선택</span></button></div>
+      <div className="sound-controls sound-compact"><button className={!voice ? 'off' : ''} aria-pressed={voice}
+        title={`음성 안내 ${voice ? '끄기' : '켜기'}`} aria-label="음성 안내"
+        onClick={() => { unlockAudio(); stopSpeech(); setVoice(!voice) }}>
+        <Icon name={voice ? 'volume' : 'mute'} size={19}/></button>
+      <span className="sound-split"><button className={!music ? 'off' : ''} aria-pressed={music}
+        title={`배경음악 ${music ? '끄기' : '켜기'}`} aria-label="배경음악"
+        onClick={() => { unlockAudio(); setMusic(!music) }}><Icon name="music" size={19}/></button>
+      <button className="sound-more" title="곡·음량 설정" aria-label="곡·음량 설정" onClick={() => setVolumeOpen(true)}>
+        <Icon name="chevron" size={13}/></button></span></div>
     </div>
     {expanded && <Dialog title={`${exercise.name} · 동작 가이드`} onClose={() => setExpanded(false)} wide>
       <ExerciseStage key={sceneKey} kind={exercise.animation} index={shownIndex} name={exercise.name}
