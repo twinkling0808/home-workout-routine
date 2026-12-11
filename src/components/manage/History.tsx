@@ -16,6 +16,8 @@ export function History({onBack}:{onBack:()=>void}) {
   const [loading,setLoading]=useState(true)
   const [error,setError]=useState(false)
   const [open,setOpen]=useState<number|null>(null)
+  const [asking,setAsking]=useState<number|null>(null)
+  const [failed,setFailed]=useState(false)
   const load=useCallback(async()=>{
     setLoading(true);setError(false)
     try {
@@ -25,6 +27,13 @@ export function History({onBack}:{onBack:()=>void}) {
     } catch {setError(true)} finally {setLoading(false)}
   },[])
   useEffect(()=>{void load()},[load])
+  const remove=async(id:number)=>{
+    setFailed(false)
+    try {
+      await store.deleteSession(id)
+      setRecords(list=>list.filter(r=>r.id!==id));setAsking(null);setOpen(null)
+    } catch {setFailed(true)}
+  }
   const filtered=records.filter(r=>!date||dayKey(new Date(r.completed_at))===date)
   const total=filtered.reduce((n,r)=>n+r.elapsed,0)
   const count=filtered.reduce((n,r)=>n+r.routine.exercises.length,0)
@@ -58,7 +67,13 @@ export function History({onBack}:{onBack:()=>void}) {
               month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})} 완료</small>
               <strong>{r.routine.name}</strong><small>동작 {r.routine.exercises.length}개 · {durationText(r.elapsed)}</small></span>
             <i><Icon name={open===r.id?'up':'down'} size={18}/></i></button>
-          {open===r.id&&<div className="record-details"><p>완료 당시의 설정 · 실제 수행 횟수가 아닌 설정 횟수예요.</p>
+          {open===r.id&&<div className="record-details">
+            <div className="record-delete">{asking===r.id?<><span>이 기록을 삭제할까요?</span>
+              <button className="danger-button" onClick={()=>void remove(r.id)}>삭제</button>
+              <button className="secondary-button" onClick={()=>{setAsking(null);setFailed(false)}}>취소</button></>:
+              <button className="secondary-button" onClick={()=>{setAsking(r.id);setFailed(false)}}>
+                <Icon name="trash" size={14}/>기록 삭제</button>}
+              {failed&&asking===r.id&&<small role="alert">삭제하지 못했어요. 다시 시도해 주세요.</small>}</div><p>완료 당시의 설정 · 실제 수행 횟수가 아닌 설정 횟수예요.</p>
             <ol className="detail-list">{r.routine.exercises.map((e,i)=><li key={i}><span>{String(i+1).padStart(2,'0')}</span>
               <strong>{e.name}</strong><small>설정 {targetText(e)} · 운동 {durationText(workSeconds(e))}
               {i<r.routine.exercises.length-1&&e.rest>0?` · 휴식 ${e.rest}초`:''}

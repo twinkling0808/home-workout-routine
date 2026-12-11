@@ -93,3 +93,8 @@
 .voice-toggle button{min-height:34px;padding:4px 16px;border-radius:8px;font-size:13px;font-weight:650;color:var(--color-text-2)}
 .voice-toggle button.active{background:var(--color-surface);color:var(--color-accent);box-shadow:var(--shadow-sm)}
 .general-voice{max-width:560px;padding:6px 22px 16px;margin-bottom:14px}
+
+.record-delete{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:10px;font-size:13px;font-weight:650}
+.record-delete .secondary-button,.record-delete .danger-button{min-height:34px;padding:4px 12px}
+.record-delete .danger-button{border-radius:9px;background:#c0392b;color:#fff;font-size:13px;font-weight:650}
+.record-delete small{color:#c0392b;flex-basis:100%;text-align:right}

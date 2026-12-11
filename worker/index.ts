@@ -408,6 +408,12 @@ async function deleteRoutine(db: D1Database, id: number): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
+async function deleteSession(db: D1Database, id: number): Promise<Response> {
+  const result = await db.prepare('DELETE FROM sessions WHERE id = ?').bind(id).run();
+  if (result.meta.changes === 0) throw new ApiError(404, '기록을 찾을 수 없어요.');
+  return new Response(null, { status: 204 });
+}
+
 async function getSoundtrack(db: D1Database): Promise<Response> {
   const row = await db.prepare('SELECT track_id FROM soundtrack_settings WHERE id = 1')
     .first<{ track_id: string }>();
@@ -534,6 +540,8 @@ async function handleApi(request: Request, url: URL, db: D1Database, access: Acc
     if (method === 'GET') return listSessions(db, url.searchParams.get('date'));
     if (method === 'POST') return saveSession(db, request);
   }
+  const sessionMatch = /^\/api\/sessions\/([^/]+)$/.exec(pathname);
+  if (sessionMatch && method === 'DELETE') return deleteSession(db, parseId(sessionMatch[1]));
 
   return json({ detail: 'Not Found' }, 404);
 }

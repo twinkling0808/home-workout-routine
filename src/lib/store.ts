@@ -59,6 +59,11 @@ export const store = {
     return (load<WorkoutRecord[]>(SESSIONS) ?? []).slice().sort((a, b) => b.completed_at.localeCompare(a.completed_at))
   },
 
+  deleteSession: async (id: number): Promise<void> => {
+    if (isOwner()) { const res = await api(`sessions/${id}`, { method: 'DELETE' }); if (!res.ok) throw new Error(); return }
+    save(SESSIONS, (load<WorkoutRecord[]>(SESSIONS) ?? []).filter(s => s.id !== id))
+  },
+
   saveSession: async (record: NewRecord): Promise<void> => {
     if (isOwner()) { const res = await api('sessions', jsonInit('POST', record)); if (!res.ok) throw new Error(); return }
     const all = load<WorkoutRecord[]>(SESSIONS) ?? []
