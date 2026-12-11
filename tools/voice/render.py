@@ -89,6 +89,9 @@ def clip_set():
         clips[f'rep-{n}'] = f'{word} 회 시작합니다!'
     for n, word in SINO.items():
         clips[f'hold-{n}'] = f'{word} 초 동안 자세를 유지하세요.'
+    for n in (10, 20, 30, 40, 50, 60):
+        clips[f'mark-{n}'] = f'{SINO[n]} 초.'
+    clips['finish'] = '오늘의 운동이 종료되었습니다. 수고하셨습니다!'
     clips['rest'] = '잠시 휴식하세요. 다음 동작은 화면을 확인하세요.'
     clips['start'] = '다음 동작을 시작하세요.'
     return clips

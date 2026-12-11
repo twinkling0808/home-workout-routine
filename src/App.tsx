@@ -2,7 +2,7 @@ import { useCallback, useState, useEffect } from 'react'
 import { store } from './lib/store'
 import type { Page, Routine } from './lib/types'
 import { useWorkout, currentStep } from './lib/useWorkout'
-import { unlockAudio } from './lib/sound'
+import { unlockAudio, speakFinish } from './lib/sound'
 import { useTrackSelection } from './lib/useTrackSelection'
 import { expandSets, useSets } from './lib/sets'
 import { Header } from './components/Header'
@@ -49,6 +49,7 @@ export default function App() {
     } catch {setError(true)} finally {setLoading(false)}
   },[])
   useEffect(()=>{void load()},[load])
+  useEffect(()=>{if(workout.mode==='completed')speakFinish()},[workout.mode])
   useEffect(()=>{
     document.title=`${page==='studio'?'운동 스튜디오':page==='history'?'운동 기록':'설정'} · 데일리 무브셋`
   },[page])

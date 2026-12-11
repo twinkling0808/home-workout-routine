@@ -5,7 +5,7 @@ import { cueRate, motionRate, exerciseSeconds } from '../lib/tempo'
 import { SessionTimer } from './SessionTimer'
 import { PlaybackTempo } from './PlaybackTempo'
 import { currentStep, type Mode } from '../lib/useWorkout'
-import { speak, previewCounts, getMusicVolume, setMusicVolume, startMusic, stopMusic, stopSpeech, unlockAudio } from '../lib/sound'
+import { speak, previewCounts, setGuidanceOn, getMusicVolume, setMusicVolume, startMusic, stopMusic, stopSpeech, unlockAudio } from '../lib/sound'
 import { koreanCount, spokenNumber } from '../lib/counting'
 import { useWorkoutCoach } from '../lib/useWorkoutCoach'
 import { useWakeLock } from '../lib/useWakeLock'
@@ -24,6 +24,7 @@ export function WorkoutPanel({routine, sets, onSets, mode, elapsed, runId, readE
   trackSelection: TrackSelection
 }) {
   const [voice, setVoice] = useState(true)
+  useEffect(() => { setGuidanceOn(voice) }, [voice])
   const [music, setMusic] = useState(true)
   const [volume, setVolume] = useState(getMusicVolume)
   const [sampling, setSampling] = useState(false)

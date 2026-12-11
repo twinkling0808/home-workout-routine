@@ -141,6 +141,10 @@ export function speakCount(n: number, { rate: requestedRate, window: slot, onEnd
     },
   })
 }
+// The workout panel reports whether spoken guidance is on, so the end-of-workout line can respect it.
+let guidanceOn = true
+export const setGuidanceOn = (on: boolean) => { guidanceOn = on }
+export const speakFinish = () => { if (guidanceOn) speak('', .95, { clip: 'finish' }) }
 export function previewCounts(rate = 1) {
   unlockAudio()
   stopSpeech()

@@ -2,7 +2,7 @@ import { isLocalTrackId, isTrackId } from './tracks'
 import { localAudioUrl } from './localTracks'
 import { getCoachVoice } from './coachVoice'
 import { movements } from './movements'
-export type CueOptions = { rest?: boolean; kind?: string; rate?: number }
+export type CueOptions = { rest?: boolean; kind?: string; rate?: number; clip?: string }
 // Recorded cue pieces (tools/voice/render.py): a movement name followed by a count or a hold time.
 const REP_WORDS: Record<number, string> = {
   3: '세', 4: '네', 5: '다섯', 6: '여섯', 7: '일곱', 8: '여덟', 9: '아홉', 10: '열', 11: '열한', 12: '열두',
@@ -24,6 +24,7 @@ const REST = /^잠시 휴식하세요\.?\s*다음 동작은\s*(.+?)입니다\.?$
 const REPS = /^(.+?),?\s*(?:좌우\s*)?(\S+)\s*회\s*시작합니다\.?$/
 const HOLD = /^(.+?),?\s*(\S+)\s*초\s*동안\s*자세를\s*유지하세요\.?$/
 export function resolveCue(text: string, options: CueOptions) {
+  if (options.clip) return { clips: [options.clip], customized: false }
   const raw = text.trim()
   const name = options.kind ? movements[options.kind] : undefined
   if (options.rest || raw.startsWith('잠시 휴식하세요')) {
